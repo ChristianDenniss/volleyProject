@@ -577,7 +577,7 @@ export const leaderboardCondition = z.object({
 export const leaderboardPage = pageQuery.extend({
   seasonId: id.optional(),
   stageRound: z.enum(STAGE_ROUNDS).optional(),
-  region: regionValue,
+  region: z.enum([...MATCH_REGIONS, "all"]).optional(),
   statType: z.enum(STAT_TYPES).optional(),
   sort: z.enum(LEADERBOARD_SORT_KEYS).optional(),
   dir: z.enum(SORT_DIRECTIONS).optional(),

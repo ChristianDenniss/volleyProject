@@ -1,14 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SiteLink as Link } from "./site-link";
 import { cn } from "@/lib/utils";
 import { useListQuery } from "@/hooks/use-list-query";
+import { trpc } from "@/lib/trpc";
+import { searchParamsToRecord } from "@/lib/search-params";
 import {
   decodeFilterConditions,
   defaultSortDirection,
   encodeFilterConditions,
   getRowStatValue,
+  leaderboardPageQueryInput,
+  parseLeaderboardSearchParams,
   type FilterCondition,
   type FilterStatKey,
   type LeaderboardSortKey,
@@ -164,29 +169,42 @@ function useUrlConditions() {
   return { conditions, setConditions };
 }
 
+function mapLeaderboardRows(rows: LeaderboardRow[]): LeaderboardRow[] {
+  return rows.map((row) => ({ ...row, position: row.position ?? "N/A" }));
+}
+
 export function StatsLeaderboard({
-  rows,
   seasons,
-  seasonId,
-  statType,
-  sort,
-  dir,
-  page,
-  perPage,
-  total,
-  totalPages,
 }: {
-  rows: LeaderboardRow[];
   seasons: { id: number; seasonNumber: number }[];
-  seasonId?: number | undefined;
-  statType: StatType;
-  sort: LeaderboardSortKey;
-  dir: SortDirection;
-  page: number;
-  perPage: number;
-  total: number;
-  totalPages: number;
 }) {
+  const urlSearchParams = useSearchParams();
+  const listState = useMemo(
+    () => parseLeaderboardSearchParams(searchParamsToRecord(urlSearchParams)),
+    [urlSearchParams],
+  );
+  const queryInput = useMemo(() => leaderboardPageQueryInput(listState), [listState]);
+  const {
+    data: page,
+    isLoading,
+    isError,
+    refetch,
+  } = trpc.stats.leaderboardPage.useQuery(queryInput, {
+    placeholderData: (previous) => previous,
+  });
+
+  const rows = useMemo(() => mapLeaderboardRows(page?.rows ?? []), [page?.rows]);
+  const {
+    seasonId,
+    statType,
+    sort,
+    dir,
+    page: currentPage,
+  } = listState;
+  const perPage = page?.perPage ?? 25;
+  const total = page?.total ?? 0;
+  const totalPages = page?.totalPages ?? 1;
+
   const { setParams } = useListQuery();
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const filterMenuRef = useRef<HTMLDivElement>(null);
@@ -259,7 +277,8 @@ export function StatsLeaderboard({
   };
 
   const typeSuffix = statTypeSuffix(statType);
-  const firstRank = (page - 1) * perPage + 1;
+  const firstRank = ((page?.page ?? currentPage) - 1) * perPage + 1;
+  const showInitialLoad = isLoading && page === undefined;
 
   return (
     <>
@@ -413,7 +432,25 @@ export function StatsLeaderboard({
         </div>
       ) : null}
 
-      {rows.length === 0 ? (
+      {showInitialLoad ? (
+        <div className="px-5 pb-20 text-center font-mono text-[0.78rem] uppercase tracking-[0.14em] text-rvl-dim sm:px-8 xl:px-14">
+          Loading leaderboard…
+        </div>
+      ) : isError ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-4 px-5 pb-20 text-center font-mono text-[0.78rem] uppercase tracking-[0.14em] text-rvl-dim sm:px-8 xl:px-14"
+        >
+          Couldn't load the leaderboard.
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="cursor-pointer border border-rvl-line bg-transparent px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink hover:border-rvl-accent-soft hover:text-rvl-accent"
+          >
+            Try again
+          </button>
+        </div>
+      ) : rows.length === 0 ? (
         <div className="px-5 pb-20 text-center font-mono text-[0.78rem] uppercase tracking-[0.14em] text-rvl-dim sm:px-8 xl:px-14">
           No players match those filters.
         </div>
