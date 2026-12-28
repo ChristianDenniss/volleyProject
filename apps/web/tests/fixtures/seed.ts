@@ -104,7 +104,7 @@ export async function seed(db: Db): Promise<typeof FIXTURES> {
       id: index + 1,
       name,
       logoUrl: "/images/rvlLogo.png",
-      placement: index === 0 ? "Champions" : "Didnt make playoffs",
+      placement: index === 0 ? "Champion" : "Didnt make playoffs",
       seasonId: index < 2 ? FIXTURES.seasonId : FIXTURES.otherSeasonId,
     })),
   );

@@ -1,7 +1,3 @@
-import { isStageRound, type StageRound } from "@/lib/stats/stage-rounds";
-import { numberParam, pageParam, stringParam, type SearchParams } from "@/lib/search-params";
-import { parseSiteRegion, SITE_REGION_PARAM, type SiteRegion } from "@/lib/region";
-
 export const STAT_TYPES = ["total", "perGame", "perSet"] as const;
 export type StatType = (typeof STAT_TYPES)[number];
 
@@ -118,66 +114,6 @@ export function decodeFilterConditions(raw: string | undefined | null): FilterCo
 
 export function defaultSortDirection(sort: LeaderboardSortKey): SortDirection {
   return sort === "playerName" || sort === "teamName" ? "asc" : "desc";
-}
-
-export interface LeaderboardListState {
-  region: SiteRegion;
-  seasonId: number | undefined;
-  stageRound: StageRound | undefined;
-  statType: StatType;
-  sort: LeaderboardSortKey;
-  dir: SortDirection;
-  conditions: StatCondition[];
-  page: number;
-  search: string | undefined;
-}
-
-export function parseLeaderboardSearchParams(params: SearchParams): LeaderboardListState {
-  const seasonId = numberParam(params, "season");
-  const round = stringParam(params, "round");
-  const stageRound =
-    round && isStageRound(round) && round !== "all" ? round : undefined;
-
-  const rawType = stringParam(params, "type");
-  const statType: StatType = rawType && isStatType(rawType) ? rawType : "total";
-
-  const rawSort = stringParam(params, "sort");
-  const sort: LeaderboardSortKey =
-    rawSort && isLeaderboardSortKey(rawSort) ? rawSort : "totalKills";
-
-  const rawDir = stringParam(params, "dir");
-  const dir: SortDirection =
-    rawDir && isSortDirection(rawDir) ? rawDir : defaultSortDirection(sort);
-
-  const conditions = decodeFilterConditions(stringParam(params, "f")).map(
-    ({ stat, operator, value }) => ({ stat, operator, value }),
-  );
-
-  return {
-    region: parseSiteRegion(stringParam(params, SITE_REGION_PARAM)),
-    seasonId,
-    stageRound,
-    statType,
-    sort,
-    dir,
-    conditions,
-    page: pageParam(params),
-    search: stringParam(params, "q"),
-  };
-}
-
-export function leaderboardPageQueryInput(state: LeaderboardListState) {
-  return {
-    region: state.region,
-    ...(state.seasonId === undefined ? {} : { seasonId: state.seasonId }),
-    ...(state.stageRound === undefined ? {} : { stageRound: state.stageRound }),
-    page: state.page,
-    ...(state.search === undefined ? {} : { search: state.search }),
-    statType: state.statType,
-    sort: state.sort,
-    dir: state.dir,
-    conditions: state.conditions,
-  };
 }
 
 export interface StatValueSource {

@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { TRPCError } from "@trpc/server";
 import { teams, sheetImport, type AssembledSources, type SheetImportPreview } from "@server/services";
 import { adminProcedure, protectedProcedure, publicProcedure, router, scopedRegion } from "../init";
+import { cachedQuery } from "../cached";
 import { revalidate } from "../revalidate";
 import {
   teamListPage,
@@ -28,7 +29,12 @@ export const teamsRouter = router({
     }),
   ),
 
-  placements: publicProcedure.input(optionalRegion).query(() => teams.listPlacements()),
+  placements: publicProcedure.input(optionalRegion).query(({ ctx, input }) => {
+    const region = scopedRegion(ctx, input?.region);
+    return cachedQuery("teams", ["placements", region ?? null], () =>
+      teams.listPlacements(ctx.db, region),
+    );
+  }),
 
   byName: publicProcedure.input(byTeamName).query(async ({ ctx, input }) => {
     const team = await teams.getByName(ctx.db, input.name, scopedRegion(ctx));

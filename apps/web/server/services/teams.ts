@@ -25,7 +25,6 @@ import {
 } from "./paging";
 import { cachedSiteRead } from "./site-read-cache";
 import { isAdmin } from "./users";
-import { TEAM_PLACEMENTS } from "@/lib/team-placements";
 
 export type { TeamLeadershipRole };
 export { TEAM_LEADERSHIP_ROLES };
@@ -123,8 +122,23 @@ export async function listPage(db: Db, filters: TeamListFilters = {}) {
   return makePage(rows, total, bounds);
 }
 
-export function listPlacements() {
-  return [...TEAM_PLACEMENTS];
+const DIVISION_SUFFIX = /\s*\([Dd]\d\)$/;
+
+export function normalizePlacement(placement: string | null): string {
+  return (placement ?? "").replace(DIVISION_SUFFIX, "").trim();
+}
+
+export async function listPlacements(db: Db, region?: GameRegion) {
+  const rows = await db
+    .selectDistinct({ placement: teams.placement })
+    .from(teams)
+    .where(region ? teamInRegion(region) : undefined)
+    .orderBy(asc(teams.placement));
+
+  const values = new Set(
+    rows.map((row) => normalizePlacement(row.placement)).filter((value) => value !== ""),
+  );
+  return [...values].sort((a, b) => a.localeCompare(b));
 }
 
 export async function listBySeason(db: Db, seasonId: number) {

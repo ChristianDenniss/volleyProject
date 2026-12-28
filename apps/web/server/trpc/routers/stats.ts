@@ -34,7 +34,7 @@ export const statsRouter = router({
   leaderboardPage: publicProcedure.input(leaderboardPage).query(({ ctx, input }) =>
     stats.leaderboardPage(ctx.db, {
       ...input,
-      region: input.region === "all" ? undefined : scopedRegion(ctx, input.region),
+      region: scopedRegion(ctx, input.region),
     }),
   ),
 

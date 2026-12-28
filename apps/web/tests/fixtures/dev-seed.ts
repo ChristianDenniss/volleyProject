@@ -25,21 +25,21 @@ const SEASON_3 = 3;
 const SEASON_4 = 4;
 
 const S3_TEAMS = [
-  { id: 5, name: "Tide Breakers", placement: "Champions" },
-  { id: 6, name: "Iron Setters", placement: "2nd Place" },
-  { id: 7, name: "Neon Aces", placement: "Top 4" },
+  { id: 5, name: "Tide Breakers", placement: "Champion" },
+  { id: 6, name: "Iron Setters", placement: "Finalist" },
+  { id: 7, name: "Neon Aces", placement: "Semi-finals" },
   { id: 8, name: "Harbor Lights", placement: "Didnt make playoffs" },
 ] as const;
 
 const S4_TEAMS = [
-  { id: 9, name: "Volt Diggers", placement: "Champions" },
-  { id: 10, name: "Crimson Floor", placement: "2nd Place" },
-  { id: 11, name: "Night Owls", placement: "Top 4" },
-  { id: 12, name: "Polar Tips", placement: "Top 8" },
-  { id: 13, name: "Glass Cannons", placement: "Top 8" },
-  { id: 14, name: "Sand Kings", placement: "Top 8" },
-  { id: 15, name: "Echo Block", placement: "Top 4" },
-  { id: 16, name: "Lunar Serve", placement: "Top 8" },
+  { id: 9, name: "Volt Diggers", placement: "Finalist" },
+  { id: 10, name: "Crimson Floor", placement: "Finalist" },
+  { id: 11, name: "Night Owls", placement: "Semi-finals" },
+  { id: 12, name: "Polar Tips", placement: "Quarter-finals" },
+  { id: 13, name: "Glass Cannons", placement: "Quarter-finals" },
+  { id: 14, name: "Sand Kings", placement: "Quarter-finals" },
+  { id: 15, name: "Echo Block", placement: "Semi-finals" },
+  { id: 16, name: "Lunar Serve", placement: "Quarter-finals" },
 ] as const;
 
 const S3_PLAYERS = [
