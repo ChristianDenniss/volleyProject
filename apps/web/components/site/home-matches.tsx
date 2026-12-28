@@ -38,50 +38,12 @@ function utcParts(value: string) {
   };
 }
 
-function eachUtcDay(start: string, end: string) {
-  const days: string[] = [];
-  const cursor = new Date(`${start}T00:00:00.000Z`);
-  const last = new Date(`${end}T00:00:00.000Z`);
-  if (Number.isNaN(cursor.getTime()) || Number.isNaN(last.getTime())) return days;
-
-  while (cursor <= last) {
-    days.push(cursor.toISOString().slice(0, 10));
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
-  return days;
-}
-
-function rangeLabel(dates: string[]) {
-  if (dates.length === 0) return null;
-  const first = new Date(`${dates[0]}T00:00:00.000Z`);
-  const last = new Date(`${dates[dates.length - 1]}T00:00:00.000Z`);
-  const opts = { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" } as const;
-  if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return null;
-  return `${first.toLocaleDateString("en-GB", opts)} – ${last.toLocaleDateString("en-GB", opts)}`.toUpperCase();
-}
-
 function utcToday() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function shiftUtcDay(day: string, delta: number) {
-  const date = new Date(`${day}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + delta);
-  return date.toISOString().slice(0, 10);
-}
-
-const RANGE_DAYS = 15;
-
-function datesAroundToday(today: string) {
-  return eachUtcDay(shiftUtcDay(today, -RANGE_DAYS), shiftUtcDay(today, RANGE_DAYS));
-}
-
 function nearestDate(dates: string[], target: string) {
-  const first = dates[0];
-  const last = dates[dates.length - 1];
-  if (first === undefined || last === undefined) return "";
-  if (dates.includes(target)) return target;
-  return target < first ? first : last;
+  return dates.find((date) => date >= target) ?? dates[dates.length - 1] ?? "";
 }
 
 function centerDateInStrip(scroller: HTMLElement, date: string, behavior: ScrollBehavior) {
@@ -105,19 +67,15 @@ export function HomeMatches({
   seasonLabel: string;
   phase: string;
 }) {
-  const matchDays = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const match of matches) {
-      const key = dayKey(match.date);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    return counts;
+  const dates = useMemo(() => {
+    const unique = new Set<string>();
+    for (const match of matches) unique.add(dayKey(match.date));
+    return [...unique].sort();
   }, [matches]);
 
-  const dates = useMemo(() => datesAroundToday(utcToday()), []);
-
   const defaultDate = useMemo(() => nearestDate(dates, utcToday()), [dates]);
-  const [selected, setSelected] = useState(defaultDate);
+  const [picked, setSelected] = useState(defaultDate);
+  const selected = dates.includes(picked) ? picked : defaultDate;
   const stripRef = useRef<HTMLDivElement>(null);
   const hasCentered = useRef(false);
 
@@ -130,7 +88,6 @@ export function HomeMatches({
 
   const visible = matches.filter((match) => dayKey(match.date) === selected);
   const selectedIndex = Math.max(dates.indexOf(selected), 0);
-  const hasMatches = (date: string) => (matchDays.get(date) ?? 0) > 0;
   const slots = Math.max(2, visible.length);
 
   const shift = (delta: number) => {
@@ -140,13 +97,13 @@ export function HomeMatches({
 
   return (
     <section className="px-5 py-12 sm:px-8 sm:py-16 xl:px-14">
-      <div className="mb-8 flex flex-wrap items-end gap-4">
-        <h2 className="m-0 text-[2rem] font-black uppercase tracking-[-0.04em] sm:text-[2.4rem]">
+      <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <h2 className="m-0 text-[2rem] font-black uppercase leading-none tracking-[-0.04em] sm:text-[2.4rem]">
           Matches
         </h2>
         <Link
           href="/schedules"
-          className="border border-rvl-line px-4 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:border-rvl-accent-soft hover:text-rvl-accent"
+          className="inline-flex items-center border border-rvl-line px-4 py-1.5 font-mono text-[0.68rem] uppercase leading-none tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:border-rvl-accent-soft hover:text-rvl-accent"
         >
           Full Schedule
         </Link>
@@ -157,11 +114,6 @@ export function HomeMatches({
 
       {dates.length > 1 ? (
         <div className="mb-8">
-          {rangeLabel(dates) ? (
-            <p className="mb-4 text-center font-mono text-[0.68rem] uppercase tracking-[0.18em] text-rvl-dim">
-              {rangeLabel(dates)}
-            </p>
-          ) : null}
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -181,22 +133,19 @@ export function HomeMatches({
               {dates.map((date) => {
                 const parts = utcParts(date);
                 const active = date === selected;
-                const empty = !hasMatches(date);
                 return (
                   <button
                     key={date}
                     type="button"
                     data-date={date}
                     aria-pressed={active}
-                    aria-label={`${parts.weekday} ${parts.day} ${parts.month}${empty ? ", no matches" : ""}`}
+                    aria-label={`${parts.weekday} ${parts.day} ${parts.month}`}
                     onClick={() => setSelected(date)}
                     className={cn(
                       "flex h-[5.75rem] w-[6.5rem] shrink-0 cursor-pointer snap-center flex-col items-center justify-center gap-1 border text-center",
                       active
                         ? "border-rvl-accent-bg bg-rvl-accent-bg text-rvl-on-accent"
-                        : empty
-                          ? "border-rvl-line bg-rvl-ground text-rvl-dim hover:border-rvl-line-strong"
-                          : "border-rvl-line bg-rvl-ground text-rvl-ink-2 hover:border-rvl-accent-soft",
+                        : "border-rvl-line bg-rvl-ground text-rvl-ink-2 hover:border-rvl-accent-soft",
                     )}
                   >
                     <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em]">
@@ -238,7 +187,7 @@ export function HomeMatches({
             return (
               <Link
                 key={match.id}
-                href="/schedules"
+                href={`/games/${match.id}`}
                 className="grid min-h-[4.5rem] grid-cols-1 items-center gap-x-6 gap-y-2 border border-rvl-line px-4 py-3 text-inherit no-underline transition-colors hover:border-rvl-accent-soft sm:grid-cols-[8.75rem_minmax(0,1fr)_auto] sm:px-6"
               >
                 <span className="font-mono text-[0.66rem] uppercase tracking-[0.16em] text-rvl-dim">

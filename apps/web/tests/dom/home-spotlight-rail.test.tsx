@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HomeSpotlightRail } from "@components/site/home-spotlight-rail";
 
@@ -57,5 +57,30 @@ describe("HomeSpotlightRail", () => {
 
     await user.click(screen.getByRole("button", { name: "Scroll spotlight right" }));
     expect(scrollBy).toHaveBeenCalledWith({ left: 560, behavior: "smooth" });
+  });
+
+  it("drags with the mouse without following the card link", () => {
+    render(
+      <HomeSpotlightRail
+        cards={[{ kind: "stat", href: "/records", title: "Kills", value: 12, name: "ava nine" }]}
+      />,
+    );
+    const card = screen.getByRole("link", { name: /Kills/i });
+    const scroller = card.parentElement as HTMLElement;
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    card.addEventListener("click", onClick);
+
+    fireEvent.mouseDown(card, { button: 0, clientX: 200 });
+    fireEvent.mouseMove(window, { clientX: 120 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(card);
+
+    expect(scroller.scrollLeft).toBe(80);
+    expect(onClick).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(card, { button: 0, clientX: 120 });
+    fireEvent.mouseUp(window);
+    fireEvent.click(card);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
