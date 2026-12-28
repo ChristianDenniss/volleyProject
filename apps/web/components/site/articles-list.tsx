@@ -101,7 +101,7 @@ export function ArticlesList({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 px-5 py-8 sm:grid-cols-2 sm:gap-8 sm:px-8 sm:py-12 lg:grid-cols-3 xl:px-14">
+      <div className="grid grid-cols-1 gap-8 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-3 xl:px-14">
         {rest.map((article) => (
           <Link
             key={article.id}
@@ -111,19 +111,19 @@ export function ArticlesList({
             <img
               src={article.imageUrl}
               alt={article.title}
-              className="aspect-4/3 w-full border-b border-rvl-line object-cover sm:aspect-16/9"
+              className="aspect-16/9 w-full border-b border-rvl-line object-cover"
             />
-            <div className="flex flex-1 flex-col p-3 sm:p-6">
-              <span className="font-mono text-[0.52rem] uppercase tracking-[0.16em] text-rvl-accent sm:text-[0.62rem] sm:tracking-[0.2em]">
+            <div className="flex flex-1 flex-col p-6">
+              <span className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-rvl-accent">
                 {article.authorName}
               </span>
-              <h3 className="mt-2 mb-2 line-clamp-3 text-[0.82rem] font-semibold leading-snug sm:mt-4 sm:mb-3 sm:text-[1.12rem] sm:leading-[1.28]">
+              <h3 className="mt-4 mb-3 text-[1.12rem] font-semibold leading-[1.28]">
                 {article.title}
               </h3>
-              <p className="m-0 mb-3 line-clamp-2 text-[0.72rem] text-rvl-ink-2 sm:mb-5 sm:line-clamp-3 sm:text-[0.88rem]">
+              <p className="m-0 mb-5 line-clamp-3 text-[0.88rem] text-rvl-ink-2">
                 {article.summary}
               </p>
-              <span className="mt-auto font-mono text-[0.56rem] uppercase tracking-[0.1em] text-rvl-dim sm:text-[0.64rem] sm:tracking-[0.12em]">
+              <span className="mt-auto font-mono text-[0.64rem] uppercase tracking-[0.12em] text-rvl-dim">
                 {shortDate(article.createdAt)} · ♥ {article.likes}
               </span>
             </div>

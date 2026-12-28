@@ -7,7 +7,6 @@ import type { SearchParams } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import { seasonBanner } from "@/lib/season-banners";
 import type { MatchRegion } from "@/lib/region";
-import { isPodiumPlacement, placementRank } from "@/lib/team-placements";
 
 export const revalidate = 300;
 
@@ -49,6 +48,22 @@ function shortDate(value: string) {
   const day = String(parsed.getUTCDate()).padStart(2, "0");
   const year = String(parsed.getUTCFullYear()).slice(-2);
   return `${month}/${day}/${year}`;
+}
+
+function placementRank(placement: string) {
+  const value = placement.toLowerCase();
+  if (/didn/.test(value)) return 90;
+  if (/champion|\b1st\b/.test(value)) return 0;
+  if (/runner|finalist|\b2nd\b/.test(value)) return 1;
+  if (/\b3rd\b/.test(value)) return 2;
+  if (/semi/.test(value)) return 3;
+  if (/quarter/.test(value)) return 4;
+  if (/playoff/.test(value)) return 5;
+  return 50;
+}
+
+function isPodium(placement: string) {
+  return /champion|1st|2nd|3rd|runner/i.test(placement);
 }
 
 export default async function SeasonPage({ params, searchParams }: Params) {
@@ -157,7 +172,7 @@ export default async function SeasonPage({ params, searchParams }: Params) {
                   <div
                     className={cn(
                       "border-t border-rvl-line bg-rvl-panel py-2 text-center font-mono text-[0.62rem] uppercase tracking-[0.16em]",
-                      isPodiumPlacement(team.placement) ? "text-rvl-accent" : "text-rvl-dim",
+                      isPodium(team.placement) ? "text-rvl-accent" : "text-rvl-dim",
                     )}
                   >
                     {team.placement}

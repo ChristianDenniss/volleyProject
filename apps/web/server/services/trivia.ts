@@ -11,7 +11,6 @@ import {
   teamsGames,
   teamsPlayers,
 } from "@db/schema";
-import { DEFAULT_TEAM_PLACEMENT, parseTeamPlacement } from "@/lib/team-placements";
 import { BadRequestError, NotFoundError } from "./errors";
 
 export type Difficulty = "easy" | "medium" | "hard" | "impossible";
@@ -32,7 +31,7 @@ export function playerDifficulty(relationCount: number): Difficulty {
 }
 
 export function missedPlayoffs(placement: string | null | undefined): boolean {
-  return parseTeamPlacement(placement ?? null) === DEFAULT_TEAM_PLACEMENT;
+  return /did ?n[o']?t make playoffs/i.test(placement ?? "");
 }
 
 export function teamDifficulty(relationCount: number, placement: string | null): Difficulty {

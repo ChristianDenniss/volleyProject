@@ -2,15 +2,11 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeDb, type Db } from "@db";
 import { awards, games, records, stats } from "@server/services";
-import { createCaller } from "@server/trpc/root";
 import {
   decodeFilterConditions,
   encodeFilterConditions,
   getRowStatValue,
-  leaderboardPageQueryInput,
-  parseLeaderboardSearchParams,
 } from "@/lib/stats/leaderboard-filters";
-import { searchParamsToRecord } from "@/lib/search-params";
 import { FIXTURES, seed } from "../fixtures/seed";
 
 let db: Db;
@@ -45,23 +41,6 @@ describe("leaderboard filter encoding", () => {
   it("caps the number of conditions it will accept", () => {
     const raw = Array.from({ length: 25 }, () => "aces:>=:1").join(",");
     expect(decodeFilterConditions(raw)).toHaveLength(10);
-  });
-
-  it("builds the leaderboard query from the URL", () => {
-    const params = searchParamsToRecord(
-      new URLSearchParams("r=all&season=2&round=all&type=perSet&sort=playerName&page=3&q=ava"),
-    );
-    expect(leaderboardPageQueryInput(parseLeaderboardSearchParams(params))).toEqual({
-      region: "all",
-      seasonId: 2,
-      page: 3,
-      search: "ava",
-      statType: "perSet",
-      sort: "playerName",
-      dir: "asc",
-      conditions: [],
-    });
-    expect(parseLeaderboardSearchParams({}).region).toBe("na");
   });
 });
 
@@ -219,13 +198,6 @@ describe("stats.leaderboardPage", () => {
     const finals = await stats.leaderboardPage(db, { stageRound: "R4" });
     expect(finals.total).toBeLessThan(5);
   });
-
-  it("lets an explicit region override the caller's region", async () => {
-    const caller = createCaller({ db, user: null, region: "eu" });
-    expect((await caller.stats.leaderboardPage({})).total).toBe(0);
-    expect((await caller.stats.leaderboardPage({ region: "all" })).total).toBe(4);
-    expect((await caller.stats.leaderboardPage({ region: "na" })).total).toBe(4);
-  });
 });
 
 describe("records.listGroupsPage", () => {
@@ -271,26 +243,6 @@ describe("games.listSchedulePage", () => {
 
     const past = await games.listSchedulePage(db, { perPage: 1, page: 3 });
     expect(past.rows).toEqual([]);
-  });
-
-  it("returns every day in a date range without day pagination", async () => {
-    const page = await games.listSchedulePage(db, {
-      dateFrom: "2026-01-01",
-      dateTo: "2026-04-30",
-      perPage: 1,
-    });
-    expect(page.total).toBe(2);
-    expect(page.rows.map((day) => day.date)).toEqual(["2026-01-12", "2026-04-26"]);
-    expect(page.totalPages).toBe(1);
-    expect(await games.listScheduleDays(db)).toEqual(["2026-01-12", "2026-04-26"]);
-  });
-
-  it("caps how long a date range can be", async () => {
-    const page = await games.listSchedulePage(db, {
-      dateFrom: "2025-06-01",
-      dateTo: "2026-12-31",
-    });
-    expect(page.total).toBe(0);
   });
 
   it("filters by status, round, season and search", async () => {

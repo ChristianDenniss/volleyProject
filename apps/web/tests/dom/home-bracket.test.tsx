@@ -6,7 +6,7 @@ import type { StandingRow } from "@/lib/standings";
 function standing(row: Partial<StandingRow> & Pick<StandingRow, "id" | "name" | "rank">): StandingRow {
   return {
     logoUrl: null,
-    placement: "Top 8",
+    placement: "Quarter-finals",
     played: row.wins ?? 0 + (row.losses ?? 0),
     wins: 0,
     losses: 0,
@@ -24,9 +24,9 @@ describe("HomeBracket", () => {
       <HomeBracket
         phase="Playoffs"
         standings={[
-          standing({ id: 1, name: "Volt Diggers", rank: 1, wins: 4, losses: 0, setsFor: 12, setsAgainst: 3, setDiff: 9, winPct: 1, placement: "Champions" }),
-          standing({ id: 2, name: "Crimson Floor", rank: 2, wins: 3, losses: 1, setsFor: 10, setsAgainst: 5, setDiff: 5, winPct: 0.75, placement: "2nd Place" }),
-          standing({ id: 3, name: "Night Owls", rank: 3, wins: 3, losses: 2, setsFor: 9, setsAgainst: 7, setDiff: 2, winPct: 0.6, placement: "Top 4" }),
+          standing({ id: 1, name: "Volt Diggers", rank: 1, wins: 4, losses: 0, setsFor: 12, setsAgainst: 3, setDiff: 9, winPct: 1, placement: "Finalist" }),
+          standing({ id: 2, name: "Crimson Floor", rank: 2, wins: 3, losses: 1, setsFor: 10, setsAgainst: 5, setDiff: 5, winPct: 0.75, placement: "Finalist" }),
+          standing({ id: 3, name: "Night Owls", rank: 3, wins: 3, losses: 2, setsFor: 9, setsAgainst: 7, setDiff: 2, winPct: 0.6, placement: "Semi-finals" }),
           standing({ id: 4, name: "Sand Kings", rank: 4, wins: 1, losses: 3, setsFor: 5, setsAgainst: 10, setDiff: -5, winPct: 0.25 }),
         ]}
       />,

@@ -46,7 +46,6 @@ export interface FieldSpec {
   options?: { value: string; label: string }[];
   placeholder?: string;
   emptyOption?: string;
-  defaultValue?: string;
 }
 
 export interface ColumnSpec<Row> {
@@ -104,7 +103,7 @@ const PER_PAGE = 25;
 const CLEAR_SELECT = "__none";
 
 function emptyValues(fields: FieldSpec[]): Values {
-  return Object.fromEntries(fields.map((field) => [field.name, field.defaultValue ?? field.emptyOption ?? ""]));
+  return Object.fromEntries(fields.map((field) => [field.name, field.emptyOption ?? ""]));
 }
 
 // Rows carry nested relations (a game's teams, an award's players) that are

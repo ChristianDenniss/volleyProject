@@ -539,7 +539,7 @@ describe("trivia", () => {
     expect(trivia.playerDifficulty(6)).toBe("hard");
     expect(trivia.playerDifficulty(1)).toBe("impossible");
     expect(trivia.teamDifficulty(12, "Didnt make playoffs")).toBe("hard");
-    expect(trivia.teamDifficulty(12, "Champions")).toBe("medium");
+    expect(trivia.teamDifficulty(12, "Champion")).toBe("medium");
     expect(trivia.seasonDifficulty(9)).toBe("easy");
     expect(trivia.seasonDifficulty(1)).toBe("hard");
   });

@@ -7,7 +7,6 @@ import { HomeBracket } from "@components/site/home-bracket";
 import { HomeMatches } from "@components/site/home-matches";
 import { HomeSpotlightRail, type SpotlightCard } from "@components/site/home-spotlight-rail";
 import { HomeVideo } from "@components/site/home-video";
-import { activeScheduleRange, isDateInScheduleRange } from "@/lib/schedule-dates";
 import { rankStandings } from "@/lib/standings";
 
 export const revalidate = 60;
@@ -42,16 +41,6 @@ function cardDate(value: string | number | Date) {
   });
 }
 
-function pickHomeSeason<
-  T extends { gameCount?: number | undefined; teamCount?: number | undefined },
->(seasonRows: T[]): T | null {
-  return (
-    seasonRows.find((row) => (row.gameCount ?? 0) > 0 || (row.teamCount ?? 0) > 0) ??
-    seasonRows[0] ??
-    null
-  );
-}
-
 function setLine(match: {
   set1Score: string | null;
   set2Score: string | null;
@@ -70,14 +59,15 @@ export default async function HomePage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const { query, trpc } = publicSite(params);
+  const { selected, query, trpc } = publicSite(params);
 
-  const [seasonRows, articleRows] = await Promise.all([
+  const [seasonRows, articleRows, playerCount] = await Promise.all([
     trpc.seasons.list(query),
     trpc.articles.list(),
+    trpc.players.count(query),
   ]);
 
-  const season = pickHomeSeason(seasonRows);
+  const season = seasonRows[0] ?? null;
 
   const [matchRows, { numbers, avatars }, teamRows] = await Promise.all([
     season ? trpc.games.listSchedule({ seasonId: season.id, ...query }) : Promise.resolve([]),
@@ -88,11 +78,6 @@ export default async function HomePage({
   const sortedArticles = [...articleRows].sort((a, b) => b.id - a.id);
   const featured = sortedArticles[0] ?? null;
   const latest = sortedArticles.slice(1, 8);
-
-  const homeScheduleRange = activeScheduleRange(matchRows.map((match) => match.date));
-  const homeMatchRows = matchRows.filter((match) =>
-    isDateInScheduleRange(match.date, homeScheduleRange.from, homeScheduleRange.to),
-  );
 
   const phase = matchRows.some((match) => match.phase === "playoffs") ? "Playoffs" : "Qualifiers";
   const standings = rankStandings(
@@ -127,7 +112,7 @@ export default async function HomePage({
 
   return (
     <div className="bg-rvl-ground font-display text-rvl-ink">
-      <section className="relative min-h-[min(58svh,680px)] overflow-hidden bg-[#0c0d10] sm:min-h-[min(68svh,760px)] lg:min-h-[min(78svh,820px)]">
+      <section className="relative min-h-[min(78svh,820px)] overflow-hidden bg-[#0c0d10]">
         {featured ? (
           <>
             <img
@@ -136,23 +121,29 @@ export default async function HomePage({
               className="absolute inset-0 size-full object-cover"
             />
             <div className="absolute inset-0 bg-linear-to-t from-black via-black/35 to-black/10" />
-            <div className="relative flex min-h-[min(58svh,680px)] flex-col justify-end px-5 pt-14 pb-24 sm:min-h-[min(68svh,760px)] sm:px-8 sm:pt-16 sm:pb-36 lg:min-h-[min(78svh,820px)] lg:pb-40 xl:px-14">
-              <h1 className="max-w-[22ch] text-balance text-[1.65rem] font-black uppercase leading-[0.92] tracking-[-0.035em] text-white sm:text-[2.8rem] lg:text-[3.4rem]">
+            <div className="relative flex min-h-[min(78svh,820px)] flex-col justify-end px-5 pt-16 pb-36 sm:px-8 sm:pb-40 xl:px-14">
+              <span className="mb-4 inline-block w-fit border border-white/35 px-3 py-1.5 font-mono text-[0.64rem] uppercase tracking-[0.2em] text-white/85">
+                {season
+                  ? `Season ${season.seasonNumber} · ${phase} · ${selected.toUpperCase()} · ${playerCount.toLocaleString()} players`
+                  : `${playerCount.toLocaleString()} players tracked`}
+              </span>
+              <h1 className="max-w-[22ch] text-balance text-[2.2rem] font-black uppercase leading-[0.92] tracking-[-0.035em] text-white sm:text-[2.8rem] lg:text-[3.4rem]">
                 <Link href={`/articles/${featured.id}`} className="text-inherit no-underline">
                   {featured.title}
                 </Link>
               </h1>
-              <p className="mt-3 max-w-[46ch] text-[0.88rem] leading-relaxed text-white/80 sm:mt-4 sm:text-[1rem]">
-                {featured.summary}
-              </p>
+              <p className="mt-4 max-w-[46ch] text-[1rem] text-white/80">{featured.summary}</p>
               <span className="mt-5 font-mono text-[0.72rem] uppercase tracking-[0.18em] text-white/70">
                 {heroDate(featured.createdAt)}
               </span>
             </div>
           </>
         ) : (
-          <div className="relative flex min-h-[min(58svh,680px)] flex-col justify-end px-5 pt-14 pb-24 sm:min-h-[min(68svh,760px)] sm:px-8 sm:pt-16 sm:pb-36 lg:min-h-[min(78svh,820px)] lg:pb-40 xl:px-14">
-            <h1 className="max-w-[18ch] text-[1.75rem] font-black uppercase leading-[0.95] tracking-[-0.035em] text-white sm:text-[2.4rem]">
+          <div className="relative flex min-h-[min(78svh,820px)] flex-col justify-end px-5 pt-16 pb-36 sm:px-8 sm:pb-40 xl:px-14">
+            <span className="mb-4 inline-block w-fit border border-white/35 px-3 py-1.5 font-mono text-[0.64rem] uppercase tracking-[0.2em] text-white/85">
+              {playerCount.toLocaleString()} players tracked
+            </span>
+            <h1 className="mt-5 max-w-[18ch] text-[2.4rem] font-black uppercase leading-[0.95] tracking-[-0.035em] text-white">
               No featured story yet
             </h1>
             <p className="mt-4 max-w-[46ch] text-white/70">
@@ -164,11 +155,11 @@ export default async function HomePage({
 
       <HomeSpotlightRail cards={railCards} />
 
-      {homeMatchRows.length > 0 ? (
+      {matchRows.length > 0 ? (
         <HomeMatches
           seasonLabel={season ? `Season ${season.seasonNumber}` : "League"}
           phase={phase}
-          matches={homeMatchRows.map((match) => ({
+          matches={matchRows.map((match) => ({
             id: match.id,
             date: match.date,
             round: match.round,
@@ -205,7 +196,7 @@ export default async function HomePage({
                 className="block text-inherit no-underline"
               >
                 <div className={label}>{entry.metric}</div>
-                <div className="my-4 flex items-end gap-5 max-sm:gap-10">
+                <div className="my-4 flex items-end gap-5">
                   <img
                     src={avatars[entry.name] ?? "/images/pfpLogo.png"}
                     alt=""

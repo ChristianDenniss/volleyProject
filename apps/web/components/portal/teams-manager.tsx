@@ -10,7 +10,6 @@ import {
 } from "./resource-view";
 import { TeamsSheetImport } from "./sheet-import-dialog";
 import { trpc } from "@/lib/trpc";
-import { DEFAULT_TEAM_PLACEMENT, TEAM_PLACEMENTS } from "@/lib/team-placements";
 
 interface Row {
   id: number;
@@ -57,16 +56,7 @@ export function TeamsManager({
       type: "select",
       options: seasons.map((season) => ({ value: String(season.id), label: season.label })),
     },
-    {
-      name: "placement",
-      label: "Placement",
-      type: "select",
-      required: true,
-      defaultValue: DEFAULT_TEAM_PLACEMENT,
-      options: [...new Set<string>([...TEAM_PLACEMENTS, ...rows.map((row) => row.placement)])]
-        .filter((value) => value !== "")
-        .map((value) => ({ value, label: value })),
-    },
+    { name: "placement", label: "Placement", type: "text", placeholder: "Didnt make playoffs" },
     { name: "logoUrl", label: "Logo URL", type: "url" },
     { name: "description", label: "Description", type: "text", placeholder: "Optional team blurb" },
   ];
@@ -76,7 +66,7 @@ export function TeamsManager({
     return {
       name: pick(values, "name"),
       seasonId: Number.isFinite(seasonId) ? seasonId : null,
-      placement: optionalText(pick(values, "placement")) ?? DEFAULT_TEAM_PLACEMENT,
+      placement: optionalText(pick(values, "placement")),
       logoUrl: optionalText(pick(values, "logoUrl")) ?? null,
       description: optionalText(pick(values, "description")) ?? null,
     };

@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { FilterSelect } from "./controls";
 import { cn } from "@/lib/utils";
-import { isChampionshipPlacement, placementHallOfFamePoints } from "@/lib/team-placements";
 
 export type PlayerProfileTeam = {
   id: number;
@@ -114,11 +113,13 @@ function formatStatName(key: string) {
   return STAT_LABELS[key] ?? key;
 }
 
+function isChampionship(placement: string) {
+  const value = placement.toLowerCase();
+  return value.includes("1st place") || value.includes("champion");
+}
+
 function championshipsFor(teams: PlayerProfileTeam[]) {
-  return teams.reduce(
-    (total, team) => total + (isChampionshipPlacement(team.placement) ? 1 : 0),
-    0,
-  );
+  return teams.reduce((total, team) => total + (isChampionship(team.placement) ? 1 : 0), 0);
 }
 
 function awardPoints(type: string) {
@@ -144,6 +145,61 @@ function awardPoints(type: string) {
   }
 }
 
+function placementPoints(placement: string) {
+  switch (placement) {
+    case "G.O.A.T.":
+      return Number.POSITIVE_INFINITY;
+    case "1st Place":
+    case "1st Place (D1)":
+    case "Champion":
+      return 20;
+    case "1st Place (D2)":
+      return 18;
+    case "1st Place (D3)":
+      return 15;
+    case "2nd Place":
+    case "2nd Place (D1)":
+    case "Finalist":
+      return 15;
+    case "2nd Place (D2)":
+      return 13;
+    case "2nd Place (D3)":
+      return 10;
+    case "3rd Place":
+    case "3rd Place (D1)":
+      return 10;
+    case "3rd Place (D2)":
+      return 8;
+    case "3rd Place (D3)":
+    case "Semi-finals":
+      return 5;
+    case "4th Place":
+    case "4th Place (D1)":
+      return 5;
+    case "4th Place (D2)":
+      return 4;
+    case "4th Place (D3)":
+    case "Quarter-finals":
+      return 3;
+    case "Top 6":
+    case "Top 6 (D1)":
+      return 3;
+    case "Top 6 (D2)":
+      return 2;
+    case "Top 6 (D3)":
+      return 1;
+    case "Top 8":
+    case "Top 8 (D1)":
+      return 1;
+    case "Top 8 (D2)":
+      return 0.5;
+    case "Top 8 (D3)":
+      return 0.25;
+    default:
+      return 0;
+  }
+}
+
 function statTier(value: number, high: number, mid: number, low: number) {
   if (value >= high) return 15;
   if (value >= mid) return 10;
@@ -165,7 +221,9 @@ function hallOfFameScore(
   score += statTier(totals.gamesPlayed, 100, 50, 20);
 
   for (const team of teams) {
-    score += placementHallOfFamePoints(team.placement);
+    const points = placementPoints(team.placement);
+    if (!Number.isFinite(points)) return Number.POSITIVE_INFINITY;
+    score += points;
   }
 
   const teamCount = teams.length;

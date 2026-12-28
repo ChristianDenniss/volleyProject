@@ -27,15 +27,16 @@ function matchOn(id: number, day: string, extras: Partial<HomeMatch> = {}): Home
   };
 }
 
-function dayLabel(day: string) {
+function dayLabel(day: string, empty = false) {
   const parsed = new Date(`${day}T00:00:00.000Z`);
   const weekday = parsed.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
   const date = parsed.toLocaleDateString("en-US", { day: "2-digit", timeZone: "UTC" });
   const month = parsed.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
-  return new RegExp(`${weekday} ${date} ${month}`, "i");
+  return new RegExp(`${weekday} ${date} ${month}${empty ? ", no matches" : ""}`, "i");
 }
 
 const pastDay = utcDay(-5);
+const emptyDay = utcDay(-4);
 const upcomingDay = utcDay(3);
 
 const matches = [
@@ -107,40 +108,51 @@ describe("HomeMatches", () => {
     const user = userEvent.setup();
     render(<HomeMatches matches={matches} seasonLabel="Season 1" phase="Qualifiers" />);
 
-    expect(screen.getByText("Desert Servers")).toBeDefined();
+    expect(screen.getByText("No matches on this day")).toBeDefined();
 
     await user.click(screen.getByRole("button", { name: dayLabel(pastDay) }));
-    expect(screen.getByText("Ocean Spikers").closest("a")?.getAttribute("href")).toBe("/games/1");
+    expect(screen.getByText("Ocean Spikers")).toBeDefined();
     expect(screen.getByText("25-20 · 25-18")).toBeDefined();
 
     await user.click(screen.getByRole("button", { name: dayLabel(upcomingDay) }));
     expect(screen.getByText("Desert Servers")).toBeDefined();
   });
 
-  it("only lists days that have matches", () => {
+  it("keeps empty days in the range so the strip stays continuous", async () => {
+    const user = userEvent.setup();
     render(<HomeMatches matches={matches} seasonLabel="Season 1" phase="Qualifiers" />);
 
-    const chips = [...screen.getByLabelText("Match dates").querySelectorAll("[data-date]")];
-    expect(chips.map((chip) => chip.getAttribute("data-date"))).toEqual([pastDay, upcomingDay]);
-    expect(screen.getByRole("button", { pressed: true }).getAttribute("data-date")).toBe(
-      upcomingDay,
-    );
+    expect(screen.getByRole("button", { name: dayLabel(emptyDay, true) })).toBeDefined();
+
+    await user.click(screen.getByRole("button", { name: dayLabel(emptyDay, true) }));
+    const empty = screen.getByText("No matches on this day");
+    expect(empty).toBeDefined();
+    expect(empty.parentElement?.textContent).toContain(":(");
+    expect(empty.parentElement?.className).not.toContain("border");
   });
 
-  it("opens on the latest day once every match is in the past", () => {
+  it("keeps an equal number of days on either side of today", () => {
     render(
       <HomeMatches
         matches={[
-          matchOn(1, utcDay(-20), { status: "completed", team1Name: "Early Side" }),
-          matchOn(2, utcDay(-10), { status: "completed", team1Name: "Late Side" }),
+          matchOn(1, utcDay(-5), { status: "completed", team1Name: "Past Side" }),
+          matchOn(2, utcDay(2), { team1Name: "Soon Side" }),
         ]}
         seasonLabel="Season 1"
         phase="Qualifiers"
       />,
     );
 
-    expect(screen.getByText("Late Side")).toBeDefined();
-    expect(screen.queryByText("Early Side")).toBeNull();
+    const today = utcDay(0);
+    const chips = [...screen.getByLabelText("Match dates").querySelectorAll("[data-date]")];
+    const days = chips.map((chip) => chip.getAttribute("data-date"));
+    const todayIndex = days.indexOf(today);
+
+    expect(todayIndex).toBeGreaterThan(-1);
+    expect(todayIndex).toBe(days.length - 1 - todayIndex);
+    expect(days[0]).toBe(utcDay(-15));
+    expect(days.at(-1)).toBe(utcDay(15));
+    expect(screen.getByRole("button", { pressed: true }).getAttribute("data-date")).toBe(today);
   });
 
   it("defaults to today when that day is in the season range", () => {
@@ -183,6 +195,12 @@ describe("HomeMatches", () => {
 
     const panel = screen.getByLabelText("Matches for selected day");
     expect(panel.style.getPropertyValue("--match-slots")).toBe("2");
+
+    const emptyChip = screen.getAllByRole("button", { name: /no matches/i })[0];
+    if (!emptyChip) throw new Error("expected an empty-day chip");
+    await user.click(emptyChip);
+    expect(screen.getByText("No matches on this day")).toBeDefined();
+    expect(screen.getByLabelText("Matches for selected day").style.getPropertyValue("--match-slots")).toBe("2");
 
     await user.click(screen.getByRole("button", { name: dayLabel(packed) }));
     expect(screen.getByText("Fourth Side")).toBeDefined();
