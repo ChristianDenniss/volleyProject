@@ -210,6 +210,7 @@ describe("authorization sweep", () => {
       "teams.listPage",
       "teams.placements",
       "teams.byName",
+      "teams.canManageProfile",
       "teams.playersBySeason",
       "trivia.randomPlayer",
       "trivia.randomTeam",
