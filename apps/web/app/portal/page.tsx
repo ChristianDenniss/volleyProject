@@ -83,8 +83,32 @@ export default async function PortalDashboard() {
     },
   ] as const;
 
+  const needsSeed = seasonCount === 0 || teamCount === 0;
+
   return (
     <PortalPage title="Dashboard" description="What is in the database right now.">
+      {needsSeed ? (
+        <section className="border border-rvl-accent-soft bg-rvl-panel px-5 py-4">
+          <h2 className="m-0 font-mono text-[0.58rem] font-bold uppercase tracking-[0.22em] text-rvl-accent">
+            {seasonCount === 0 ? "No seasons yet" : "No teams yet"}
+          </h2>
+          <p className="m-0 mt-2 text-[0.92rem] text-rvl-ink-2">
+            Import a season from Google Sheets to fill the public site with teams, schedules, and
+            stats.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-4 font-mono text-[0.68rem] font-bold uppercase tracking-[0.14em]">
+            <Link href="/portal/seasons" className="text-rvl-accent no-underline hover:underline">
+              Import a season →
+            </Link>
+            {seasonCount > 0 ? (
+              <Link href="/portal/teams" className="text-rvl-accent no-underline hover:underline">
+                Import teams →
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {RESOURCES.map((resource) => (
           <Link
