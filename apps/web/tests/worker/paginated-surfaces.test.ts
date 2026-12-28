@@ -273,6 +273,26 @@ describe("games.listSchedulePage", () => {
     expect(past.rows).toEqual([]);
   });
 
+  it("returns every day in a date range without day pagination", async () => {
+    const page = await games.listSchedulePage(db, {
+      dateFrom: "2026-01-01",
+      dateTo: "2026-04-30",
+      perPage: 1,
+    });
+    expect(page.total).toBe(2);
+    expect(page.rows.map((day) => day.date)).toEqual(["2026-01-12", "2026-04-26"]);
+    expect(page.totalPages).toBe(1);
+    expect(await games.listScheduleDays(db)).toEqual(["2026-01-12", "2026-04-26"]);
+  });
+
+  it("caps how long a date range can be", async () => {
+    const page = await games.listSchedulePage(db, {
+      dateFrom: "2025-06-01",
+      dateTo: "2026-12-31",
+    });
+    expect(page.total).toBe(0);
+  });
+
   it("filters by status, round, season and search", async () => {
     expect((await games.listSchedulePage(db, { status: "scheduled" })).total).toBe(1);
     expect((await games.listSchedulePage(db, { round: "Semi-Finals" })).total).toBe(1);

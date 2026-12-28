@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { UrlClearFilters, UrlFilterSelect, UrlPagination, UrlSearchBar } from "./url-controls";
+import { SiteLink as Link } from "./site-link";
+import { UrlClearFilters, UrlDateRange, UrlFilterSelect, UrlSearchBar } from "./url-controls";
 
 export interface ScheduleMatch {
   id: number;
@@ -26,7 +27,7 @@ export interface ScheduleDayView {
   matches: ScheduleMatch[];
 }
 
-const FILTER_KEYS = ["q", "status", "round"];
+const FILTER_KEYS = ["q", "season", "status", "round", "from", "to"];
 
 // The match date is a plain YYYY-MM-DD string, which Date parses as UTC midnight.
 // Formatting it in the viewer's zone would shift it a day west of UTC and disagree
@@ -66,23 +67,28 @@ function MatchCard({ match }: { match: ScheduleMatch }) {
 
   return (
     <article className="overflow-hidden rounded-xs border border-rvl-line bg-rvl-ground">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rvl-line px-4 py-3 sm:px-5">
-        <div className="flex flex-col gap-1">
-          <span className="text-[0.95rem] font-semibold">{match.matchNumber}</span>
-          <span className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-rvl-dim">
+      <div className="flex items-center gap-2 border-b border-rvl-line px-4 py-3 sm:gap-3 sm:px-5">
+        <div className="min-w-0 flex-1">
+          <span className="block truncate text-[0.95rem] font-semibold">{match.matchNumber}</span>
+          <span className="block truncate font-mono text-[0.64rem] uppercase tracking-[0.14em] text-rvl-dim">
             {match.round} · {match.region}
           </span>
         </div>
         <span
           className={cn(
-            "rounded-xs border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em]",
-            scheduled
-              ? "border-rvl-line text-rvl-mint"
-              : "border-rvl-line text-rvl-dim",
+            "shrink-0 rounded-xs border px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-[0.14em] sm:px-2.5 sm:py-1 sm:text-[0.6rem] sm:tracking-[0.16em]",
+            scheduled ? "border-rvl-line text-rvl-mint" : "border-rvl-line text-rvl-dim",
           )}
         >
           {match.status}
         </span>
+        <Link
+          href={`/games/${match.id}`}
+          aria-label={`Open game page for ${match.matchNumber}`}
+          className="inline-flex size-8 shrink-0 items-center justify-center border border-rvl-line text-rvl-dim no-underline transition-colors hover:border-rvl-accent-soft hover:text-rvl-accent sm:size-9"
+        >
+          <ArrowUpRight className="size-3.5 sm:size-4" strokeWidth={2.25} />
+        </Link>
       </div>
 
       <div>
@@ -137,20 +143,20 @@ export function SchedulesBoard({
   seasons,
   statuses,
   rounds,
-  totalDays,
-  totalPages,
+  dateFrom,
+  dateTo,
 }: {
   days: ScheduleDayView[];
   seasons: { id: number; seasonNumber: number }[];
   statuses: string[];
   rounds: string[];
-  totalDays: number;
-  totalPages: number;
+  dateFrom: string;
+  dateTo: string;
 }) {
-  const [collapsedDays, setCollapsedDays] = useState<Set<string>>(new Set());
+  const [expandedDays, setExpandedDays] = useState<Set<string>>(() => new Set());
 
   const toggleDay = (date: string) => {
-    setCollapsedDays((prev) => {
+    setExpandedDays((prev) => {
       const next = new Set(prev);
       if (next.has(date)) next.delete(date);
       else next.add(date);
@@ -195,6 +201,8 @@ export function SchedulesBoard({
             ]}
           />
 
+          <UrlDateRange id="schedule" from={dateFrom} to={dateTo} />
+
           <UrlClearFilters keys={FILTER_KEYS} />
         </div>
 
@@ -203,12 +211,9 @@ export function SchedulesBoard({
             className="max-w-[380px]"
             placeholder="Search matches, teams, match numbers"
           />
-          <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-dim">
-            {totalDays} {totalDays === 1 ? "day" : "days"}
-          </span>
-          <div className="ml-auto">
-            <UrlPagination variant="compact" totalPages={totalPages} />
-          </div>
+          <p className="m-0 self-center font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-dim">
+            Showing {dateFrom} – {dateTo}
+          </p>
         </div>
       </div>
 
@@ -219,7 +224,7 @@ export function SchedulesBoard({
       ) : (
         <div className="flex flex-col gap-6 px-5 py-12 sm:px-8 xl:px-14">
           {days.map(({ date, matches: entries }) => {
-            const collapsed = collapsedDays.has(date);
+            const expanded = expandedDays.has(date);
 
             return (
               <section
@@ -228,7 +233,7 @@ export function SchedulesBoard({
               >
                 <button
                   type="button"
-                  aria-expanded={!collapsed}
+                  aria-expanded={expanded}
                   onClick={() => toggleDay(date)}
                   className="flex w-full cursor-pointer items-center justify-between gap-4 border-none bg-transparent px-5 py-4 text-left text-rvl-ink transition-colors hover:bg-rvl-panel"
                 >
@@ -241,18 +246,18 @@ export function SchedulesBoard({
                   <ChevronDown
                     className={cn(
                       "size-4 shrink-0 text-rvl-dim transition-transform duration-300",
-                      collapsed && "-rotate-90",
+                      !expanded && "-rotate-90",
                     )}
                   />
                 </button>
 
-                {collapsed ? null : (
+                {expanded ? (
                   <div className="flex flex-col gap-2 bg-rvl-panel p-2.5">
                     {entries.map((match) => (
                       <MatchCard key={match.id} match={match} />
                     ))}
                   </div>
-                )}
+                ) : null}
               </section>
             );
           })}
