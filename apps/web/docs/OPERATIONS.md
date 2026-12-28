@@ -7,8 +7,9 @@ filled with league data. Run Wrangler commands from `apps/web`.
 
 Every push to `main` runs `.github/workflows/deploy.yml`. It applies pending D1
 migrations to `volley-project`, deploys the `volley-images` worker, deploys the
-`volley-project` worker, and prunes old worker versions. You can also start it
-manually with `workflow_dispatch`.
+`volley-project` worker, and prunes old worker versions. A failed migration
+stops the deploy. You can also start it manually with `workflow_dispatch`,
+which has a `skip_migrations` option for emergencies.
 
 The workflow needs the GitHub secrets `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID`.
