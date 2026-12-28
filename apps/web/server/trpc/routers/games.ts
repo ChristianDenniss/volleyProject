@@ -66,13 +66,14 @@ export const gamesRouter = router({
     const region = scopedRegion(ctx, input.region);
     return cachedQuery(
       "games",
-      ["schedule-filters", input.seasonId ?? null, region ?? null],
+      ["schedule-filters-v2", input.seasonId ?? null, region ?? null],
       async () => {
-        const [statuses, rounds] = await Promise.all([
+        const [statuses, rounds, days] = await Promise.all([
           games.listScheduleStatuses(ctx.db, input.seasonId, region),
           games.listScheduleRounds(ctx.db, input.seasonId, region),
+          games.listScheduleDays(ctx.db, input.seasonId, region),
         ]);
-        return { statuses, rounds };
+        return { statuses, rounds, days };
       },
     );
   }),

@@ -11,6 +11,7 @@ import {
 } from "@db/schema";
 import { UPLOAD_MAX_BYTES, UPLOAD_MIME_TYPES } from "@/lib/uploads";
 import { articleContentSchema } from "@/lib/tiptap-doc";
+import { parseScheduleDayParam } from "@/lib/schedule-dates";
 import {
   COMPARISON_OPERATORS,
   FILTER_STAT_KEYS,
@@ -542,11 +543,18 @@ export const awardListPage = pageQuery.extend({
   type: z.enum(AWARD_TYPES).optional(),
 });
 
+const scheduleDay = isoDate.refine(
+  (value) => parseScheduleDayParam(value) !== undefined,
+  "expected a real calendar day",
+);
+
 export const schedulePage = pageQuery.extend({
   seasonId: id.optional(),
   region: regionValue,
   status: z.enum(MATCH_STATUSES).optional(),
   round: z.string().max(120).optional(),
+  dateFrom: scheduleDay.optional(),
+  dateTo: scheduleDay.optional(),
 });
 
 export const scheduleFilterOptions = z.object({

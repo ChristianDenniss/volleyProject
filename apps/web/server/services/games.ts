@@ -1,5 +1,10 @@
-import { and, asc, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
 import type { Db } from "@db";
+import {
+  MAX_SCHEDULE_RANGE_DAYS,
+  normalizeScheduleRange,
+  shiftUtcDay,
+} from "@/lib/schedule-dates";
 import { insertMany, insertManyReturning, chunkIds, chunkValues } from "@db/insert";
 import {
   gameStaff,
@@ -314,6 +319,8 @@ export interface ScheduleFilters extends PageQuery {
   region?: GameRegion | undefined;
   status?: GameStatus | undefined;
   round?: string | undefined;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
 }
 
 export interface ScheduleDay {
@@ -334,13 +341,27 @@ function scheduleMatchesSearch(term: string) {
   )`;
 }
 
+function scheduleRange(filters: ScheduleFilters) {
+  const { dateFrom, dateTo } = filters;
+  if (dateFrom === undefined && dateTo === undefined) return undefined;
+  const span = MAX_SCHEDULE_RANGE_DAYS - 1;
+  const from = dateFrom ?? shiftUtcDay(dateTo ?? "", -span);
+  const to = dateTo ?? shiftUtcDay(from, span);
+  return normalizeScheduleRange(from, to);
+}
+
 function scheduleWhere(filters: ScheduleFilters) {
   const term = searchTerm(filters);
+  const range = scheduleRange(filters);
+  const from = range?.from;
+  const to = range?.to;
   return and(
     scheduleFilter(filters.seasonId, filters.region),
     filters.status ? eq(games.status, filters.status) : undefined,
     filters.round ? sql`${scheduleRoundExpr} = ${filters.round}` : undefined,
     term ? scheduleMatchesSearch(term) : undefined,
+    from ? gte(games.date, from) : undefined,
+    to ? lte(games.date, to) : undefined,
   );
 }
 
@@ -364,13 +385,33 @@ export async function listScheduleRounds(db: Db, seasonId?: number, region?: Gam
   return rows.flatMap((row) => (row.round ? [row.round] : []));
 }
 
+export async function listScheduleDays(db: Db, seasonId?: number, region?: GameRegion) {
+  const rows = await db
+    .selectDistinct({ date: games.date })
+    .from(games)
+    .where(scheduleFilter(seasonId, region))
+    .orderBy(asc(games.date));
+
+  return rows.map((row) => row.date);
+}
+
 export async function listSchedulePage(
   db: Db,
   filters: ScheduleFilters = {},
 ): Promise<Page<ScheduleDay>> {
   return cachedSiteRead(
     "games-schedule-page",
-    [filters.seasonId, filters.region, filters.status, filters.round, filters.page, filters.perPage, filters.search],
+    [
+      filters.seasonId,
+      filters.region,
+      filters.status,
+      filters.round,
+      filters.dateFrom,
+      filters.dateTo,
+      filters.page,
+      filters.perPage,
+      filters.search,
+    ],
     () => loadSchedulePage(db, filters),
   );
 }
@@ -378,6 +419,29 @@ export async function listSchedulePage(
 async function loadSchedulePage(db: Db, filters: ScheduleFilters): Promise<Page<ScheduleDay>> {
   const bounds = pageBounds(filters);
   const where = scheduleWhere(filters);
+  const useDateRange = filters.dateFrom !== undefined || filters.dateTo !== undefined;
+
+  if (useDateRange) {
+    const rows = await db
+      .select(listColumns)
+      .from(games)
+      .leftJoin(seasons, eq(games.seasonId, seasons.id))
+      .where(where)
+      .orderBy(asc(games.date), asc(games.matchNumber), asc(games.id));
+
+    const matches = (await attachTeams(db, rows)).map(toScheduleRow);
+    const byDate = new Map<string, ScheduleRow[]>();
+    for (const match of matches) {
+      const bucket = byDate.get(match.date) ?? [];
+      bucket.push(match);
+      byDate.set(match.date, bucket);
+    }
+
+    const dates = [...byDate.keys()].sort();
+    const days = dates.map((date) => ({ date, matches: byDate.get(date) ?? [] }));
+
+    return makePage(days, days.length, { ...bounds, page: 1, perPage: Math.max(days.length, 1) });
+  }
 
   const [counted] = await db
     .select({ total: sql<number>`count(distinct ${games.date})` })
