@@ -2,6 +2,11 @@
 
 import { SiteLink as Link } from "./site-link";
 import { cn } from "@/lib/utils";
+import {
+  isPodiumPlacement,
+  normalizePlacementLabel,
+  TEAM_PLACEMENTS,
+} from "@/lib/team-placements";
 import { UrlClearFilters, UrlFilterSelect, UrlPagination, UrlSearchBar } from "./url-controls";
 
 export interface TeamListRow {
@@ -15,21 +20,14 @@ export interface TeamListRow {
 
 const FILTER_KEYS = ["q", "season", "placement"];
 
-const normalizePlacement = (placement: string | null) =>
-  (placement ?? "").replace(/\s*\([Dd]\d\)$/, "").trim();
-
-const isPodium = (placement: string) => /champion|1st|2nd|3rd|runner/i.test(placement);
-
 export function TeamsList({
   teams,
   totalPages,
   seasons,
-  placements,
 }: {
   teams: TeamListRow[];
   totalPages: number;
   seasons: number[];
-  placements: string[];
 }) {
   return (
     <>
@@ -51,7 +49,7 @@ export function TeamsList({
             paramKey="placement"
             options={[
               { value: "", label: "All placements" },
-              ...placements.map((value) => ({ value, label: value })),
+              ...TEAM_PLACEMENTS.map((value) => ({ value, label: value })),
             ]}
           />
 
@@ -67,7 +65,7 @@ export function TeamsList({
 
       <div className="grid grid-cols-1 gap-6 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-3 xl:px-14 2xl:grid-cols-4">
         {teams.map((team) => {
-          const place = normalizePlacement(team.placement);
+          const place = normalizePlacementLabel(team.placement);
 
           return (
             <Link
@@ -101,7 +99,7 @@ export function TeamsList({
                 <span
                   className={cn(
                     "relative mt-4 inline-block border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.18em]",
-                    isPodium(place)
+                    isPodiumPlacement(place)
                       ? "border-rvl-accent-soft text-rvl-accent"
                       : "border-rvl-line text-rvl-dim",
                   )}
