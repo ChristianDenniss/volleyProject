@@ -9,9 +9,9 @@ const NAV = [
     external: true,
   },
   { href: "/about", label: "About", external: false },
-  { href: "/privacy-policy", label: "Privacy Policy", external: false },
-  { href: "/terms-of-service", label: "Terms of Service", external: false },
-  { href: "/contact", label: "Contact Us", external: false },
+  { href: "/privacy-policy", label: "Privacy", external: false },
+  { href: "/terms-of-service", label: "TOS", external: false },
+  { href: "/contact", label: "Contact", external: false },
   { href: "/credits", label: "Credits", external: false },
 ];
 
@@ -39,23 +39,23 @@ export function SiteFooter() {
       <div className="px-5 py-6 sm:px-8 xl:px-14">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-            <nav className="flex flex-wrap gap-x-8 gap-y-3">
+            <nav className="grid grid-cols-4 gap-x-3 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8 sm:gap-y-3">
               {NAV.map((link) =>
                 link.external ? (
                   <a
-                    key={link.label}
+                    key={link.href}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent"
+                    className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent sm:text-[0.68rem] sm:tracking-[0.14em]"
                   >
                     {link.label}
                   </a>
                 ) : (
                   <Link
-                    key={link.label}
+                    key={link.href}
                     href={link.href}
-                    className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent"
+                    className="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent sm:text-[0.68rem] sm:tracking-[0.14em]"
                   >
                     {link.label}
                   </Link>
@@ -87,11 +87,11 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <img src="/rvlLogo.png" alt="RVL Logo" className="h-8 w-auto shrink-0" />
-            <p className="m-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-rvl-dim whitespace-nowrap">
-              Roblox Volleyball League · Copyright (C) {new Date().getFullYear()} Volleyball World · All rights reserved
-            </p>
+            <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-rvl-dim">
+              Roblox Volleyball League
+            </span>
           </div>
         </div>
       </div>
