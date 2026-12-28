@@ -9,7 +9,7 @@ export function SiteAccount() {
 
   if (live.isPending) {
     return (
-      <div className="flex items-center gap-3" aria-busy="true" aria-label="Loading account">
+      <div className="flex items-center gap-3" role="status" aria-busy="true" aria-label="Loading account">
         <span className="hidden h-3 w-24 animate-pulse bg-rvl-line lg:inline-block" />
         <span className="size-8 animate-pulse rounded-xs border border-rvl-line bg-rvl-panel" />
       </div>
