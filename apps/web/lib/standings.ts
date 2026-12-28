@@ -1,3 +1,5 @@
+import { placementRank } from "@/lib/team-placements";
+
 export interface StandingTeam {
   id: number;
   name: string;
@@ -22,16 +24,6 @@ export interface StandingRow extends StandingTeam {
   setsAgainst: number;
   setDiff: number;
   winPct: number;
-}
-
-export function placementRank(placement: string | null): number {
-  const value = (placement ?? "").toLowerCase();
-  if (/champion|\b1st\b/.test(value)) return 0;
-  if (/finalist|runner|\b2nd\b/.test(value)) return 1;
-  if (/semi/.test(value)) return 2;
-  if (/quarter/.test(value)) return 3;
-  if (/didn/.test(value)) return 5;
-  return 4;
 }
 
 export function formatWinPct(wins: number, played: number) {

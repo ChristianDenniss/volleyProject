@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatSetDiff, formatWinPct, placementRank, rankStandings } from "@/lib/standings";
+import { formatSetDiff, formatWinPct, rankStandings } from "@/lib/standings";
+import { placementRank } from "@/lib/team-placements";
 
 const team = (id: number, name: string, placement = "Didnt make playoffs") => ({
   id,
@@ -56,7 +57,7 @@ describe("rankStandings", () => {
 
   it("uses placement when the records are tied", () => {
     const rows = rankStandings(
-      [team(1, "Alpha", "Quarter-finals"), team(2, "Bravo", "Champion")],
+      [team(1, "Alpha", "Top 8"), team(2, "Bravo", "Champions")],
       [],
     );
     expect(rows.map((row) => row.name)).toEqual(["Bravo", "Alpha"]);
@@ -69,6 +70,6 @@ describe("standings helpers", () => {
     expect(formatWinPct(3, 4)).toBe("75%");
     expect(formatSetDiff(4)).toBe("+4");
     expect(formatSetDiff(-2)).toBe("-2");
-    expect(placementRank("Champion")).toBeLessThan(placementRank("Finalist"));
+    expect(placementRank("Champions")).toBeLessThan(placementRank("2nd Place"));
   });
 });

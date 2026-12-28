@@ -22,7 +22,7 @@ export default async function TeamsPage({
   const params = await searchParams;
   const { query, trpc } = publicSite(params);
 
-  const [page, placements, seasons] = await Promise.all([
+  const [page, seasons] = await Promise.all([
     trpc.teams.listPage({
       ...query,
       page: pageParam(params),
@@ -31,7 +31,6 @@ export default async function TeamsPage({
       season: numberParam(params, "season"),
       placement: stringParam(params, "placement"),
     }),
-    trpc.teams.placements(query),
     trpc.seasons.list(query),
   ]);
 
@@ -50,7 +49,6 @@ export default async function TeamsPage({
       ) : (
         <TeamsList
           totalPages={page.totalPages}
-          placements={placements}
           seasons={seasons.map((season) => season.seasonNumber)}
           teams={page.rows.map((team) => ({
             id: team.id,
