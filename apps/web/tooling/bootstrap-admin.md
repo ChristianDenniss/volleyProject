@@ -3,6 +3,9 @@
 A fresh database has no admin, and Roblox is the only sign-in path, so there is
 no seeded credential. Until an admin exists, `/portal` redirects everyone away.
 
+Run these commands from `apps/web`. The full list of worker secrets is in
+[OPERATIONS.md](../docs/OPERATIONS.md).
+
 ## Automatic (preferred)
 
 Set `ROOT_ROBLOX_IDS` to a comma-separated list of Roblox account ids. Every
@@ -19,7 +22,7 @@ ROOT_ROBLOX_IDS=1234567,7654321
 Deployed:
 
 ```
-npx wrangler secret put ROOT_ROBLOX_IDS
+bunx wrangler secret put ROOT_ROBLOX_IDS
 ```
 
 The id is the numeric Roblox user id (`roblox.com/users/<id>/profile`), not the
@@ -32,18 +35,19 @@ username. Leave the variable unset to disable promotion entirely.
 3. Read the generated id:
 
    ```
-   npx wrangler d1 execute volley-project --remote \
+   bunx wrangler d1 execute volley-project --remote \
      --command "select id, name, email, role from user order by created_at desc limit 5"
    ```
 
 4. Promote that id:
 
    ```
-   npx wrangler d1 execute volley-project --remote \
+   bunx wrangler d1 execute volley-project --remote \
      --command "update user set role='superadmin' where id='<id>'"
    ```
 
 5. Reload `/portal`.
 
-Rehearse the whole sequence against a preview deployment before running it in
-production. `--local` targets the miniflare database used by `wrangler dev`.
+Rehearse locally with `--local`, which targets the database used by `bun dev`.
+Preview versions share the production database and secrets, so don't rehearse
+there.
