@@ -30,6 +30,13 @@ export interface RecordInput {
   gameId?: number | null | undefined;
 }
 
+function metricOrder() {
+  return sql`case ${records.metric} ${sql.join(
+    RECORD_METRICS.map((metric, index) => sql`when ${metric} then ${index}`),
+    sql` `,
+  )} else ${RECORD_METRICS.length} end`;
+}
+
 const columns = {
   id: records.id,
   metric: records.metric,
@@ -139,7 +146,7 @@ export async function listGroupsPage(
   filters: RecordGroupFilters = {},
 ): Promise<Page<RecordGroup>> {
   return cachedSiteRead(
-    "records-groups-page",
+    "records-groups-page-v2",
     [filters.region, filters.type, filters.page, filters.perPage],
     () => loadGroupsPage(db, filters),
   );
@@ -168,7 +175,7 @@ async function loadGroupsPage(
     .from(records)
     .leftJoin(games, eq(records.gameId, games.id))
     .where(where)
-    .orderBy(asc(records.metric), asc(records.minAttempts))
+    .orderBy(metricOrder(), asc(records.minAttempts))
     .limit(bounds.perPage)
     .offset(bounds.offset);
 

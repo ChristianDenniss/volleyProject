@@ -55,6 +55,17 @@ describe("recalculation in SQL", () => {
     expect(new Set(perSeason.map((row) => row.playerId)).size).toBe(4);
   });
 
+  it("lists total kills, attempts and errors right after spike kills", async () => {
+    await recalculateRecords(db);
+    const page = await recordsService.listGroupsPage(db, { type: "game", perPage: 4 });
+    expect(page.rows.map((row) => row.metric)).toEqual([
+      "spike kills",
+      "total kills",
+      "total attempts",
+      "total errors",
+    ]);
+  });
+
   it("splits the percentage family across attempt thresholds", async () => {
     await recalculateRecords(db);
     const rows = await db.query.records.findMany({

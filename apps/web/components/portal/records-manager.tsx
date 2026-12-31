@@ -15,6 +15,9 @@ import { trpc } from "@/lib/trpc";
 
 const RECORD_METRICS = [
   "spike kills",
+  "total kills",
+  "total attempts",
+  "total errors",
   "assists",
   "ape kills",
   "digs",
@@ -27,9 +30,6 @@ const RECORD_METRICS = [
   "spike errors",
   "spike attempts",
   "ape attempts",
-  "total kills",
-  "total attempts",
-  "total errors",
   "spiking percentage",
 ] as const;
 
