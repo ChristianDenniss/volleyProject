@@ -114,9 +114,16 @@ const statusTitle = "text-text mb-[1rem] text-[1.5rem] font-bold";
 const errorText = "text-[#e53e3e] my-[0.5rem] mx-0";
 
 const vectorGraph3d =
-  "relative w-full h-[600px] rounded-[8px] overflow-hidden bg-[#1a1a1a] upto-md:h-[400px]";
+  "relative w-full h-[600px] rounded-[8px] overflow-hidden bg-[#1a1a1a] " +
+  "upto-md:flex upto-md:h-auto upto-md:flex-col upto-md:overflow-visible";
 
-const playerSearchContainer = "absolute top-[1rem] left-[1rem] z-[25] w-[224px]";
+const vectorGraphCanvas =
+  "h-full w-full upto-md:order-2 upto-md:h-[400px] upto-md:shrink-0 " +
+  "upto-md:overflow-hidden upto-md:rounded-[8px] upto-md:bg-[#1a1a1a]";
+
+const playerSearchContainer =
+  "absolute top-[1rem] left-[1rem] z-[25] w-[224px] " +
+  "upto-md:relative upto-md:inset-auto upto-md:order-1 upto-md:z-auto upto-md:w-full upto-md:p-[0.75rem]";
 
 const playerSearchInput =
   "w-full py-[0.5rem] px-[0.75rem] text-[14px] border border-[#3a3a3a] rounded-[6px] " +
@@ -146,13 +153,16 @@ const archetypeLegend =
   "max-h-[calc(600px_-_5rem)] overflow-y-auto overflow-x-visible " +
   "pt-[0.75rem] px-[0.75rem] pb-[1rem] bg-[#1a1a1a] border border-[#3a3a3a] rounded-[6px] " +
   "shadow-[0_2px_4px_rgba(0,0,0,0.2)] flex flex-col gap-[0.5rem] " +
-  "transition-[transform] duration-300 ease-[ease-in-out]";
+  "transition-[transform] duration-300 ease-[ease-in-out] " +
+  "upto-md:relative upto-md:inset-auto upto-md:order-3 upto-md:z-auto upto-md:mt-3 " +
+  "upto-md:max-h-[16rem] upto-md:w-full upto-md:[transform:none]";
 
 const archetypeLegendToggle =
   "absolute top-[4rem] bg-transparent border-none rounded-none text-[1.1rem] font-semibold " +
   "text-[rgba(226,232,240,0.5)] cursor-pointer py-[0.25rem] px-[0.5rem] min-w-auto h-auto " +
   "flex items-center justify-center leading-[1] transition-all duration-200 ease-[ease] " +
-  "z-[15] opacity-[0.6] hover:text-[rgba(226,232,240,1)] hover:opacity-100";
+  "z-[15] opacity-[0.6] hover:text-[rgba(226,232,240,1)] hover:opacity-100 " +
+  "upto-md:hidden";
 
 const archetypeLegendItem =
   "flex items-center gap-[0.5rem] py-[0.375rem] px-[0.5rem] text-[#e2e8f0] text-[13px] " +
@@ -175,7 +185,11 @@ const archetypeLegendPopup =
   "before:content-[''] before:absolute before:right-[100%] before:top-[0.75rem] " +
   "before:[border-width:6px] before:[border-style:solid] " +
   "before:[border-top-color:transparent] before:[border-bottom-color:transparent] " +
-  "before:[border-left-color:transparent] before:[border-right-color:#2a2a2a]";
+  "before:[border-left-color:transparent] before:[border-right-color:#2a2a2a] " +
+  "upto-md:hidden";
+
+const archetypeLegendInlineDetail =
+  "hidden px-[0.5rem] pb-[0.5rem] text-[12px] leading-[1.5] text-[#e2e8f0] upto-md:block";
 
 const archetypePopupHeader =
   "text-[14px] font-bold text-[#ffffff] mb-[0.5rem] pb-[0.5rem] border-b border-b-[#3a3a3a]";
@@ -206,7 +220,7 @@ const vectorGraphInfo =
   "absolute top-[1rem] right-[1rem] bg-rvl-ground/95 rounded-[8px] p-[1rem] " +
   "min-w-[250px] max-w-[300px] min-h-[200px] shadow-[0_4px_6px_rgba(0,0,0,0.2)] z-[10] " +
   "max-h-[calc(100%_-_2rem)] overflow-y-auto border border-rvl-line " +
-  "upto-md:relative upto-md:top-auto upto-md:right-auto upto-md:max-w-full " +
+  "upto-md:relative upto-md:top-auto upto-md:right-auto upto-md:order-4 upto-md:max-w-full " +
   "upto-md:mt-[1rem] upto-md:max-h-none";
 
 const infoBoxToggle =
@@ -786,26 +800,37 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
             className={`${archetypeLegend} ${legendHidden ? "[transform:translateX(calc(-100%_+_40px))]" : "[transform:translateX(0)]"}`}
             ref={legendRef}
           >
-            {!legendHidden &&
-              archetypeCounts.map(({ archetype, count }) => (
-                <button
-                  key={archetype.id}
-                  type="button"
-                  ref={(el) => {
-                    if (el) itemRefs.current.set(archetype.id, el);
-                    else itemRefs.current.delete(archetype.id);
-                  }}
-                  className={`${archetypeLegendItem} border-0 bg-transparent p-0 text-left`}
-                  onClick={() => setClickedArchetype(clickedArchetype === archetype.id ? null : archetype.id)}
-                >
-                  <span
-                    className={archetypeLegendColor}
-                    style={{ backgroundColor: archetype.color }}
-                  />
-                  <span className={archetypeLegendName}>{archetype.name}</span>
-                  <span className={archetypeLegendCount}>({count})</span>
-                </button>
+            <div className={legendHidden ? "hidden upto-md:flex upto-md:flex-col upto-md:gap-[0.5rem]" : "flex flex-col gap-[0.5rem]"}>
+              {archetypeCounts.map(({ archetype, count }) => (
+                <div key={archetype.id} className="flex flex-col">
+                  <button
+                    type="button"
+                    ref={(el) => {
+                      if (el) itemRefs.current.set(archetype.id, el);
+                      else itemRefs.current.delete(archetype.id);
+                    }}
+                    className={`${archetypeLegendItem} border-0 bg-transparent p-0 text-left`}
+                    onClick={() => setClickedArchetype(clickedArchetype === archetype.id ? null : archetype.id)}
+                  >
+                    <span
+                      className={archetypeLegendColor}
+                      style={{ backgroundColor: archetype.color }}
+                    />
+                    <span className={archetypeLegendName}>{archetype.name}</span>
+                    <span className={archetypeLegendCount}>({count})</span>
+                  </button>
+                  {clickedArchetype === archetype.id ? (
+                    <div className={archetypeLegendInlineDetail}>
+                      <div className={archetypePopupDescription}>{archetype.description}</div>
+                      <div className={archetypePopupThresholds}>
+                        <strong className={archetypePopupThresholdsLabel}>Statistical Thresholds:</strong>
+                        <div className={archetypePopupThresholdsText}>{getArchetypeThresholds(archetype.id)}</div>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               ))}
+            </div>
           </div>
           <button
             className={`${archetypeLegendToggle} ${legendHidden ? "left-[0.75rem]" : "left-[calc(1rem_+_224px_+_1.5rem)]"}`}
@@ -837,6 +862,7 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
           </div>
         );
       })()}
+      <div className={vectorGraphCanvas}>
       <Canvas
         camera={{
           position: [centerX + cameraDistance, centerY + cameraDistance, centerZ + cameraDistance],
@@ -877,6 +903,7 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
           enableRotate={true}
         />
       </Canvas>
+      </div>
       {!infoBoxHidden && (
         <div className={vectorGraphInfo}>
           <button 
