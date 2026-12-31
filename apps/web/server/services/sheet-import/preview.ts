@@ -145,7 +145,7 @@ export async function assembleSheetImportPreview(
   if (errors.length > 0 && mode === "full" && sources.masterTeams.length === 0) {
     return empty();
   }
-  // Still assemble when only soft errors like duplicate season - show data with errors listed
+  // Still assemble when only soft errors like duplicate season — show data with errors listed
   if (metaErrors.length > 0 && sources.masterTeams.length === 0 && sources.regionalTeams.length === 0) {
     return empty();
   }

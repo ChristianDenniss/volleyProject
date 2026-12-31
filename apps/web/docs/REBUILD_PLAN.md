@@ -1,6 +1,6 @@
-# Rebuild Plan - Agent Handoff
+# Rebuild Plan — Agent Handoff
 
-You are picking up a rebuild in progress. Read this document fully before touching anything. It is written to be self-contained: every fact below was verified against the source, and every claim cites where it came from. Where something is unknown, it says so - **do not fill gaps with assumptions.**
+You are picking up a rebuild in progress. Read this document fully before touching anything. It is written to be self-contained: every fact below was verified against the source, and every claim cites where it came from. Where something is unknown, it says so — **do not fill gaps with assumptions.**
 
 ---
 
@@ -19,13 +19,13 @@ Working branch: `migrate/cloudflare-vinext`, cut from `fix_overlooks`.
 
 ## 1. What this project is
 
-A volleyball league site - seasons, teams, players, games, per-game stats, awards, records, tournament matches, and articles - with a public site and an admin portal.
+A volleyball league site — seasons, teams, players, games, per-game stats, awards, records, tournament matches, and articles — with a public site and an admin portal.
 
 It is currently two separately deployed applications. It is being rebuilt as **one Cloudflare Worker**.
 
 **This is a rebuild, not a migration.** No cutover, no REST parity, no data carried across, no rollback path. `BE/` and `FE/` remain in the tree as reference and are deleted in the final phase.
 
-> **Consequence, understood and accepted by the owner:** the league's existing data does not come across. D1 starts empty. The Postgres instance survives as a backup and the new schema will exist, so an import can be written later if that changes. Until then, portal CRUD and the stats CSV upload are the only ways data enters the system - which makes them day-one critical, not admin conveniences.
+> **Consequence, understood and accepted by the owner:** the league's existing data does not come across. D1 starts empty. The Postgres instance survives as a backup and the new schema will exist, so an import can be written later if that changes. Until then, portal CRUD and the stats CSV upload are the only ways data enters the system — which makes them day-one critical, not admin conveniences.
 
 ---
 
@@ -37,16 +37,16 @@ It is currently two separately deployed applications. It is being rebuilt as **o
 |---|---|
 | `ae3bb57` | vinext app scaffolded at `app/`, Cloudflare Workers target, pnpm |
 | `6c4d5cf` | shadcn/ui initialized on Radix primitives |
-| `e35fc46` | Phase 1 - aliases, client-import boundary, vitest on workerd, drizzle, Tailwind tokens |
-| `3c6e80c` | Phase 2 and 3 - extractors, inventories, both manifests, conformance tests, schema, fixtures |
-| `a2226ef` | Phase 4 - service layer |
-| `3d6b53c` | Phase 5 - better-auth on Roblox, session guards, admin bootstrap |
-| `55020ef` | Phase 6 and 9 - tRPC mutations, records recalculation on a queue |
-| `d578232` | Phase 7 - public pages, metadata, real 404 |
-| `5278ef6` | Phase 8 - portal, T3 and T4 |
+| `e35fc46` | Phase 1 — aliases, client-import boundary, vitest on workerd, drizzle, Tailwind tokens |
+| `3c6e80c` | Phase 2 and 3 — extractors, inventories, both manifests, conformance tests, schema, fixtures |
+| `a2226ef` | Phase 4 — service layer |
+| `3d6b53c` | Phase 5 — better-auth on Roblox, session guards, admin bootstrap |
+| `55020ef` | Phase 6 and 9 — tRPC mutations, records recalculation on a queue |
+| `d578232` | Phase 7 — public pages, metadata, real 404 |
+| `5278ef6` | Phase 8 — portal, T3 and T4 |
 
 Phases 1 through 9 are complete. `pnpm run build` passes, `pnpm lint` and
-`pnpm typecheck` are clean, and `pnpm test` is green at 122 - T1, T2, T3, T4,
+`pnpm typecheck` are clean, and `pnpm test` is green at 122 — T1, T2, T3, T4,
 the tRPC authorization sweep, the service suites, the auth suite and the
 recalculation suite.
 
@@ -80,7 +80,7 @@ npx tsx tooling/capture-baselines.ts
 
 - shadcn's radix-nova components import from the `radix-ui` barrel. vinext
   beta.6's client-reference analysis walks that re-export graph and never
-  finishes - `pnpm run build` hangs at `[1/5]` and climbs past 3.5 GB. Import
+  finishes — `pnpm run build` hangs at `[1/5]` and climbs past 3.5 GB. Import
   the individual `@radix-ui/react-*` packages instead.
 - A vite alias keyed on a bare `"@"` prefix-matches every scoped npm package.
   Use an anchored regex.
@@ -93,13 +93,13 @@ npx tsx tooling/capture-baselines.ts
 
 | Concern | Choice |
 |---|---|
-| Framework | **vinext** - Next.js App Router on Vite, Cloudflare Workers target, maintained by Cloudflare (`github.com/cloudflare/vinext`) |
+| Framework | **vinext** — Next.js App Router on Vite, Cloudflare Workers target, maintained by Cloudflare (`github.com/cloudflare/vinext`) |
 | Runtime | **One Worker** serving SSR HTML, tRPC, and static assets |
 | ORM | **Drizzle** (`drizzle-orm` + `drizzle-kit`) |
 | Database | **Cloudflare D1**, starting empty |
-| Auth | **better-auth**, **Roblox OAuth only** - no passwords, no email |
+| Auth | **better-auth**, **Roblox OAuth only** — no passwords, no email |
 | Writes | **tRPC v11**, mutations only |
-| Reads | Service functions called directly in RSC - never over the wire |
+| Reads | Service functions called directly in RSC — never over the wire |
 | Background | **Cloudflare Queues** for record recalculation |
 | Cache | **None.** No Redis, no KV, no cache service |
 | Styling | **Tailwind v4** + **shadcn/ui on Radix** |
@@ -114,7 +114,7 @@ Known gaps, none of which this project hits: `"use cache"` / Cache Components / 
 
 Upstream's own words: *"not yet a drop-in replacement for every application or production workload."*
 
-**Mitigation - treat this as a standing architectural rule.** Everything under `server/services/` is a plain function taking `(db, args)`. No `next/*` imports, no request objects, no `cookies()`. RSC pages and tRPC procedures both call these. If vinext hits a wall, the service layer, schema, routers, auth, and tests survive a swap to React Router v7 or OpenNext; only `app/app/` is lost.
+**Mitigation — treat this as a standing architectural rule.** Everything under `server/services/` is a plain function taking `(db, args)`. No `next/*` imports, no request objects, no `cookies()`. RSC pages and tRPC procedures both call these. If vinext hits a wall, the service layer, schema, routers, auth, and tests survive a swap to React Router v7 or OpenNext; only `app/app/` is lost.
 
 ### Layout to build toward
 
@@ -144,17 +144,17 @@ Aliases to add in `tsconfig.json` `paths`, mirrored in `vite.config.ts` and `vit
 
 ---
 
-## 4. The old system - verified facts
+## 4. The old system — verified facts
 
 Measured, not estimated.
 
-**`BE/`** - Express 4, ESM, `ts-node`. 120 TypeScript files, 14,812 lines. TypeORM 0.3 with 10 entities and 17 migrations against Postgres on Fly.io (`volley-project-backend`, region `yyz`). Auth is `jsonwebtoken` HS256 + `bcryptjs` with roles `user` / `admin` / `superadmin`. A second auth path exists via `apiKeyAuth.ts` + `API_SECRET_KEY`. Caching is `ioredis`, TTL 600, on `players` and `stats` reads only. Validation is Zod 3 behind a `validate()` middleware. Tests are Jest 29 + `@swc/jest` + supertest.
+**`BE/`** — Express 4, ESM, `ts-node`. 120 TypeScript files, 14,812 lines. TypeORM 0.3 with 10 entities and 17 migrations against Postgres on Fly.io (`volley-project-backend`, region `yyz`). Auth is `jsonwebtoken` HS256 + `bcryptjs` with roles `user` / `admin` / `superadmin`. A second auth path exists via `apiKeyAuth.ts` + `API_SECRET_KEY`. Caching is `ioredis`, TTL 600, on `players` and `stats` reads only. Validation is Zod 3 behind a `validate()` middleware. Tests are Jest 29 + `@swc/jest` + supertest.
 
 Modules: `articles`, `awards`, `games`, `matches`, `players`, `records`, `roblox`, `seasons`, `stats`, `teams`, `trivia`, `user`.
 
-**`FE/`** - Vite 6 + React 19 SPA. 76 files, 17,976 lines. `react-router-dom` v6, all 38 routes declared in `src/App.tsx`. Data flows through generic hooks - `useFetch<T>(endpoint)` builds `${VITE_BACKEND_URL}/api/${endpoint}` and `hooks/authFetch.ts` injects the JWT. Deployed on Netlify.
+**`FE/`** — Vite 6 + React 19 SPA. 76 files, 17,976 lines. `react-router-dom` v6, all 38 routes declared in `src/App.tsx`. Data flows through generic hooks — `useFetch<T>(endpoint)` builds `${VITE_BACKEND_URL}/api/${endpoint}` and `hooks/authFetch.ts` injects the JWT. Deployed on Netlify.
 
-**Styling** - 47 plain `.css` files totalling 13,261 lines, applied across 1,251 `className` sites. Despite `sass` being a dependency there is **not one `.scss` file**; it is unused.
+**Styling** — 47 plain `.css` files totalling 13,261 lines, applied across 1,251 `className` sites. Despite `sass` being a dependency there is **not one `.scss` file**; it is unused.
 
 ### Dead weight confirmed
 
@@ -166,7 +166,7 @@ Modules: `articles`, `awards`, `games`, `matches`, `players`, `records`, `roblox
 
 Recorded so the rebuild does not reproduce them.
 
-1. **Double `@JoinTable`.** `Teams.players` declares `@JoinTable({name:'teams_players'})` *and* `Players.teams` declares `@JoinTable()`. TypeORM permits exactly one owning side, so the live database very likely holds two unrelated join tables with code writing one and reading the other. Same pattern to distrust on `Teams.games`, `Awards.players`, `Article.likedBy`. **Irrelevant to the rebuild** - nothing is imported - but do not copy the entity relations verbatim.
+1. **Double `@JoinTable`.** `Teams.players` declares `@JoinTable({name:'teams_players'})` *and* `Players.teams` declares `@JoinTable()`. TypeORM permits exactly one owning side, so the live database very likely holds two unrelated join tables with code writing one and reading the other. Same pattern to distrust on `Teams.games`, `Awards.players`, `Article.likedBy`. **Irrelevant to the rebuild** — nothing is imported — but do not copy the entity relations verbatim.
 
 2. **`calculateAllRecords()` cannot run on a Worker.** In `BE/src/modules/records/records.service.ts:227`, it loads *every* `Stats` row with `player`, `game`, and `game.season` joined into memory, then runs six loop groups over the record-type lists, each performing a `DELETE` followed by **one `save()` per row** for the top 10. A full table scan in JavaScript plus several hundred sequential round trips inside one HTTP request. Slow on Fly; over CPU and round-trip limits on Workers. See §9 phase 9.
 
@@ -180,7 +180,7 @@ Recorded so the rebuild does not reproduce them.
 
 ### The 38 routes
 
-Source of truth is `FE/src/App.tsx`. Do not retype this list from here - §8 generates it.
+Source of truth is `FE/src/App.tsx`. Do not retype this list from here — §8 generates it.
 
 Public (24): `/`, `/about`, `/players`, `/players/:id`, `/teams`, `/teams/:teamName`, `/games`, `/games/:id`, `/seasons`, `/seasons/:id`, `/articles`, `/articles/:id`, `/articles/create`, `/awards`, `/awards/:id`, `/contact`, `/privacy-policy`, `/credits`, `/stats`, `/schedules`, `/applications`, `/faq`, `/records`, `/trivia`
 
@@ -188,11 +188,11 @@ Auth (3): `/profile`, `/login`, `/signup`
 
 Portal (11), gated `["admin","superadmin"]`: `/portal` (index → Dashboard), plus `/portal/{users,players,teams,seasons,games,stats,awards,articles,matches}`
 
-`/articles/create` is declared *after* `/articles/:id`. react-router v6 ranks by specificity and App Router prefers static over dynamic, so behavior is identical. **This is not a bug - do not "fix" it.**
+`/articles/create` is declared *after* `/articles/:id`. react-router v6 ranks by specificity and App Router prefers static over dynamic, so behavior is identical. **This is not a bug — do not "fix" it.**
 
 ### The ~104 endpoints
 
-Roughly 60 reads and 40 writes across the 12 modules. Full inventory is generated in §8 phase 2 - do not hand-transcribe it.
+Roughly 60 reads and 40 writes across the 12 modules. Full inventory is generated in §8 phase 2 — do not hand-transcribe it.
 
 Two need special handling:
 
@@ -201,7 +201,7 @@ Two need special handling:
 
 ---
 
-## 5. Decisions already made - do not re-litigate
+## 5. Decisions already made — do not re-litigate
 
 | Decision | Detail |
 |---|---|
@@ -212,8 +212,8 @@ Two need special handling:
 | **`Records.record`** | Split into `(metric, min_attempts)` instead of a 41-value enum. |
 | **Styling** | Tailwind. All 47 `.css` files dropped. `sass` removed. |
 | **Component library** | shadcn/ui on **Radix** (`--base radix`), not Base UI. |
-| **404** | Added - see §7. |
-| **`/profile`, `/articles/create`** | Guarded, `auth: "session"` - see §7. |
+| **404** | Added — see §7. |
+| **`/profile`, `/articles/create`** | Guarded, `auth: "session"` — see §7. |
 | **`API_SECRET_KEY` machine auth** | Deleted. No replacement. |
 | **Images** | Stay on their existing external host. No R2. |
 | **`records/calculate`** | Manual trigger from the portal → queue. No cron. |
@@ -229,13 +229,13 @@ Also deleted for the same reason: the `/skinny` and `/medium` endpoint families 
 
 ---
 
-## 6. Open questions - ask, do not assume
+## 6. Open questions — ask, do not assume
 
 1. **Domain** for the Worker.
-2. **`/teams/:teamName`** - preserve name-keying, or normalize to id like its siblings?
+2. **`/teams/:teamName`** — preserve name-keying, or normalize to id like its siblings?
 3. **Cloudflare account id + API token** (or an interactive `wrangler login`).
-4. **Roblox OAuth app** - must be registered by the owner; does not exist yet. Needed: client id, client secret, and both callback URLs registered.
-5. **`CHALLONGE_API_KEY`** - carry over only if the Challonge match import survives the rebuild.
+4. **Roblox OAuth app** — must be registered by the owner; does not exist yet. Needed: client id, client secret, and both callback URLs registered.
+5. **`CHALLONGE_API_KEY`** — carry over only if the Challonge match import survives the rebuild.
 
 ---
 
@@ -255,7 +255,7 @@ export const auth = betterAuth({
 })
 ```
 
-Client: `authClient.signIn.social({ provider: "roblox" })`. Callback is `{origin}/api/auth/callback/roblox` - register production and `http://localhost:3000/...` both.
+Client: `authClient.signIn.social({ provider: "roblox" })`. Callback is `{origin}/api/auth/callback/roblox` — register production and `http://localhost:3000/...` both.
 
 ### Roblox returns no email address
 
@@ -265,7 +265,7 @@ better-auth fills `user.email` with `preferred_username`. Three consequences tha
 - **Key everything on `user.id`.** Never join or look up by email or username. A user who renames on Roblox keeps the same provider account id, so identity survives a rename only if nothing depended on the name.
 - Account linking is moot with a single provider, which removes the takeover surface that email-based auto-linking would otherwise create.
 
-### Admin bootstrap - a real step
+### Admin bootstrap — a real step
 
 A fresh database has no admin, and with Roblox-only sign-in there is no seeded credential to create one. The portal is unreachable until this is done:
 
@@ -285,14 +285,14 @@ Sequence: deploy → sign in once via Roblox → read the generated id → run t
 
 `session`, not `admin`, for the two fixes: the old server used `authenticateCombined` on `POST /api/articles`, which accepts any authenticated user, and articles carry a nullable `approved` column implying moderation rather than authorship restriction.
 
-Enforce via redirect from a shared layout segment, not a per-page check - same reasoning as putting authorization in tRPC middleware.
+Enforce via redirect from a shared layout segment, not a per-page check — same reasoning as putting authorization in tRPC middleware.
 
 ### The 404
 
 `app/not-found.tsx`. Two behaviors, the second more important:
 
 1. Unmatched URLs render it with a real **HTTP 404**, replacing today's 200-with-empty-shell.
-2. **Resolvable routes with missing records call `notFound()`.** `/players/999999`, `/teams/does-not-exist`, and every other dynamic segment must 404 rather than render a page shaped around `undefined`. With data fetched server-side, a missing row is knowable before render - something the client-fetching SPA could never do cleanly.
+2. **Resolvable routes with missing records call `notFound()`.** `/players/999999`, `/teams/does-not-exist`, and every other dynamic segment must 404 rather than render a page shaped around `undefined`. With data fetched server-side, a missing row is knowable before render — something the client-fetching SPA could never do cleanly.
 
 ### Deleted with the old stack
 
@@ -300,7 +300,7 @@ Enforce via redirect from a shared layout segment, not a per-page check - same r
 
 ---
 
-## 8. Route completeness - the anti-omission machinery
+## 8. Route completeness — the anti-omission machinery
 
 38 routes and ~104 endpoints is past the size where hand-porting is trustworthy. Two failure modes to design against: **omission** (a route silently never gets built) and **invention** (behavior assumed rather than read). This makes both build failures.
 
@@ -310,13 +310,13 @@ Three scripts under `app/tooling/`, each parsing the old source with the TypeScr
 
 | Script | Reads | Emits |
 |---|---|---|
-| `extract-routes.ts` | `FE/src/App.tsx` JSX `<Route>` elements | `route-inventory.json` - `{path, component, componentFile, sourceLine, parentPath, roles}` |
-| `extract-endpoints.ts` | `BE/src/modules/**/*.routes.ts` | `endpoint-inventory.json` - `{method, path, controllerMethod, middleware[], sourceFile, sourceLine}` |
-| `extract-data-deps.ts` | each component named in the route inventory | `route-data-deps.json` - data hooks called, resolved against the endpoint inventory |
+| `extract-routes.ts` | `FE/src/App.tsx` JSX `<Route>` elements | `route-inventory.json` — `{path, component, componentFile, sourceLine, parentPath, roles}` |
+| `extract-endpoints.ts` | `BE/src/modules/**/*.routes.ts` | `endpoint-inventory.json` — `{method, path, controllerMethod, middleware[], sourceFile, sourceLine}` |
+| `extract-data-deps.ts` | each component named in the route inventory | `route-data-deps.json` — data hooks called, resolved against the endpoint inventory |
 
 `middleware[]` capturing `authenticateCombined`, `validate(schema)`, and `cacheMiddleware` is what makes **auth requirements extracted rather than assumed**.
 
-`extract-data-deps.ts` is the core of the whole approach. Whether `/faq`, `/credits`, `/about`, or `/applications` is static or data-driven gets answered by walking call expressions - not guessed from the route name.
+`extract-data-deps.ts` is the core of the whole approach. Whether `/faq`, `/credits`, `/about`, or `/applications` is static or data-driven gets answered by walking call expressions — not guessed from the route name.
 
 ### 8.2 The manifest
 
@@ -336,7 +336,7 @@ Three scripts under `app/tooling/`, each parsing the old source with the TypeScr
 }
 ```
 
-`origin` is `"ported"` (has a line in `App.tsx`) or `"new"` (`not-found.tsx`, the reshaped `/login`). A `"new"` entry requires a one-line `rationale`. Without `origin`, T2 would flag every intentional addition as an orphan and the temptation would be to loosen T2 - which is exactly the check worth keeping strict.
+`origin` is `"ported"` (has a line in `App.tsx`) or `"new"` (`not-found.tsx`, the reshaped `/login`). A `"new"` entry requires a one-line `rationale`. Without `origin`, T2 would flag every intentional addition as an orphan and the temptation would be to loosen T2 — which is exactly the check worth keeping strict.
 
 `status` starts `todo` for all 38.
 
@@ -344,20 +344,20 @@ Three scripts under `app/tooling/`, each parsing the old source with the TypeScr
 
 All in vitest, all failing until satisfied:
 
-- **T1 - completeness.** Every entry in `route-inventory.json` has a manifest entry; failure lists the missing paths. A route cannot be forgotten because the list is generated, not remembered.
-- **T2 - no orphans.** Every `page.tsx` under `app/app/` maps back to a manifest entry, and every `origin: "new"` entry carries a rationale.
-- **T3 - reachability.** For each `done` entry, SSR-fetch a concrete URL with dynamic segments filled from fixture ids, asserting HTTP 200, non-empty `<main>`, a `<title>`, and OG tags. Auth-gated paths must redirect when unauthenticated and return 200 under a seeded session. Every dynamic route also gets a **negative case** asserting 404 for a known-absent id.
-- **T4 - no TODO at the gate.** A phase completes only at zero `todo` and zero `TODO` fields. This is what turns "I think that's all of them" into a red build.
+- **T1 — completeness.** Every entry in `route-inventory.json` has a manifest entry; failure lists the missing paths. A route cannot be forgotten because the list is generated, not remembered.
+- **T2 — no orphans.** Every `page.tsx` under `app/app/` maps back to a manifest entry, and every `origin: "new"` entry carries a rationale.
+- **T3 — reachability.** For each `done` entry, SSR-fetch a concrete URL with dynamic segments filled from fixture ids, asserting HTTP 200, non-empty `<main>`, a `<title>`, and OG tags. Auth-gated paths must redirect when unauthenticated and return 200 under a seeded session. Every dynamic route also gets a **negative case** asserting 404 for a known-absent id.
+- **T4 — no TODO at the gate.** A phase completes only at zero `todo` and zero `TODO` fields. This is what turns "I think that's all of them" into a red build.
 
 Mutations get the same treatment: `trpc-manifest.ts` generated from `endpoint-inventory.json`, with a bidirectional test asserting every write endpoint maps to a real procedure on `appRouter` and every procedure maps back to an endpoint or is explicitly marked new.
 
 ### 8.4 What this cannot check
 
-**Visual correctness.** Everything else has a mechanical gate - schema has migrations, routes have T1-T4, mutations have the authorization sweep, services have unit tests. Visual intent has none. T3 proves a page returns 200 with content and metadata; it can never prove the page looks right.
+**Visual correctness.** Everything else has a mechanical gate — schema has migrations, routes have T1–T4, mutations have the authorization sweep, services have unit tests. Visual intent has none. T3 proves a page returns 200 with content and metadata; it can never prove the page looks right.
 
 13,261 lines of CSS encode spacing, breakpoints, and hover states that no extractor can read out. Restyling in Tailwind is genuine re-design work, not translation. Mitigations, all of which must happen **before `FE/` is deleted**:
 
-- **Screenshot baselines per route**, captured from the live site while it still runs, at desktop and mobile widths, committed as reference images. Compared by eye at review. Not a pixel diff - layouts will legitimately differ - but it makes drift visible instead of remembered.
+- **Screenshot baselines per route**, captured from the live site while it still runs, at desktop and mobile widths, committed as reference images. Compared by eye at review. Not a pixel diff — layouts will legitimately differ — but it makes drift visible instead of remembered.
 - **Design tokens first.** Extract palette, spacing scale, font stack, and breakpoints from the existing CSS into the Tailwind theme before restyling any component, so the rebuild has one source of truth rather than 47 files of ad-hoc values.
 - **`FE/src/styles/` stays until phase 11**, so any component's original rules are one file away during the port.
 
@@ -379,10 +379,10 @@ Each phase is one or more commits. Nothing is pushed.
 | 7 | ✅ Public pages + Metadata API + `not-found.tsx` | T3 green for public routes including 404 negatives |
 | 8 | ✅ Portal + session guards | T3 green for `/portal/*`, `/profile`, `/articles/create`; T4 passes |
 | 9 | ✅ Queue consumer for record recalculation | full recalc completes inside limits |
-| 10 | Deploy, bootstrap admin, DNS | - |
+| 10 | Deploy, bootstrap admin, DNS | — |
 | 11 | Delete `BE/` and `FE/` | one commit, after sign-off |
 
-### Phase 3 notes - schema
+### Phase 3 notes — schema
 
 Type mapping from the old Postgres shapes:
 
@@ -398,23 +398,23 @@ Type mapping from the old Postgres shapes:
 
 Relations: `teams↔players`, `teams↔games`, `awards↔players`, `articles↔users` (likes), plus `teams→seasons`, `games→seasons`, `matches→seasons`, `awards→seasons`, `records→seasons`, `records→players`, `stats→players`, `stats→games`, `articles→users` (author). One owning side per many-to-many, explicit names, composite primary keys, `ON DELETE CASCADE`.
 
-Enums needing CHECK constraints: `Awards.type` (12 values), `Records.type` (`game`|`season`), `Matches.status` (`scheduled`|`completed`), `Matches.phase` (`qualifiers`|`playoffs`), `Matches.region` (`na`|`eu`|`as`|`sa`). `Records.record` does **not** get one - it becomes `(metric, min_attempts)`.
+Enums needing CHECK constraints: `Awards.type` (12 values), `Records.type` (`game`|`season`), `Matches.status` (`scheduled`|`completed`), `Matches.phase` (`qualifiers`|`playoffs`), `Matches.region` (`na`|`eu`|`as`|`sa`). `Records.record` does **not** get one — it becomes `(metric, min_attempts)`.
 
-**Fixtures are load-bearing** because the database starts empty: dev needs something to render and T3 needs real ids for dynamic segments. `tests/fixtures/seed.ts` builds a minimal complete graph - 2 seasons, 4 teams, 8 players, 4 games, stats rows, 2 matches, 2 awards, records, 2 users (one `user`, one `admin`), 2 articles.
+**Fixtures are load-bearing** because the database starts empty: dev needs something to render and T3 needs real ids for dynamic segments. `tests/fixtures/seed.ts` builds a minimal complete graph — 2 seasons, 4 teams, 8 players, 4 games, stats rows, 2 matches, 2 awards, records, 2 users (one `user`, one `admin`), 2 articles.
 
-### Phase 6 notes - tRPC
+### Phase 6 notes — tRPC
 
 - `@trpc/server` v11 fetch adapter at `api/trpc/[trpc]`.
-- Context: `{ db, session }` - D1 binding plus the better-auth session from request headers.
+- Context: `{ db, session }` — D1 binding plus the better-auth session from request headers.
 - Procedures: `publicProcedure`, `protectedProcedure`, `adminProcedure`. **Authorization lives in middleware**, never in individual handlers.
 - One router per domain, composed into `appRouter`.
 - The existing `BE/src/modules/**/*.schema.ts` Zod schemas drop into `.input()`. The `validate()` middleware disappears; the schemas survive nearly untouched. Bump to Zod v4.
 - Client: `@trpc/client` + `@trpc/react-query`, replacing the untyped `useCreate` / `usePatch` / `useDelete` hooks.
 - A successful mutation calls `revalidatePath` / `revalidateTag` before returning.
 
-tRPC over Server Actions specifically because authorization becomes structural - `adminProcedure` enforces once and a mutation cannot silently ship unguarded.
+tRPC over Server Actions specifically because authorization becomes structural — `adminProcedure` enforces once and a mutation cannot silently ship unguarded.
 
-### Phase 9 notes - the queue
+### Phase 9 notes — the queue
 
 Replacing `calculateAllRecords()` (§4 defect 2):
 
@@ -429,10 +429,10 @@ Replacing `calculateAllRecords()` (§4 defect 2):
 `vitest` + `@cloudflare/vitest-pool-workers`, running inside `workerd` against a real, per-test-isolated D1.
 
 - **Service layer** is the main surface, tested against the seed.
-- **tRPC authorization sweep** - walk `appRouter`, assert every mutation rejects an unauthenticated caller and every admin mutation rejects a plain user. Because authorization is middleware, this also catches a procedure declared on the wrong base, which is the one way a mutation ends up unguarded.
-- **Route conformance** - T1-T4 from §8.3.
-- **Auth** - Roblox callback creates a user, rename keeps identity stable, role enforcement on every admin path, admin bootstrap works.
-- **Ported** - the Jest suites under `BE/src/modules/**/__tests__/` for their assertions only. `@swc/jest`, `supertest`, and `BE/src/__mocks__` are dropped; mocking a database is pointless when a real one is available per test.
+- **tRPC authorization sweep** — walk `appRouter`, assert every mutation rejects an unauthenticated caller and every admin mutation rejects a plain user. Because authorization is middleware, this also catches a procedure declared on the wrong base, which is the one way a mutation ends up unguarded.
+- **Route conformance** — T1–T4 from §8.3.
+- **Auth** — Roblox callback creates a user, rename keeps identity stable, role enforcement on every admin path, admin bootstrap works.
+- **Ported** — the Jest suites under `BE/src/modules/**/__tests__/` for their assertions only. `@swc/jest`, `supertest`, and `BE/src/__mocks__` are dropped; mocking a database is pointless when a real one is available per test.
 
 ---
 
@@ -441,8 +441,8 @@ Replacing `calculateAllRecords()` (§4 defect 2):
 Do not rediscover these.
 
 1. **`create-vinext-app` invokes `pnpm` regardless of `--use-npm`.** It writes `packageManager: "npm@x"` into `package.json`, then shells out to `pnpm add`, which refuses with `This project is configured to use npm`. All files are written correctly; only the install step fails.
-2. **A wrong `packageManager` field blocks pnpm entirely** - every `pnpm` command in the directory errors until it is corrected.
-3. **pnpm blocks build scripts by default.** `esbuild` and `workerd` both ship native binaries fetched by install scripts, and **workerd is the Workers runtime** used by `wrangler dev` and `vitest-pool-workers` - neither is optional. Handled in `pnpm-workspace.yaml` via `allowBuilds`.
+2. **A wrong `packageManager` field blocks pnpm entirely** — every `pnpm` command in the directory errors until it is corrected.
+3. **pnpm blocks build scripts by default.** `esbuild` and `workerd` both ship native binaries fetched by install scripts, and **workerd is the Workers runtime** used by `wrangler dev` and `vitest-pool-workers` — neither is optional. Handled in `pnpm-workspace.yaml` via `allowBuilds`.
 4. **shadcn v4 defaults to Base UI, not Radix.** A plain `init` installs `@base-ui/react`. Radix requires `--base radix` (the flag takes `base | radix | aria`). Correct result: `radix-ui` in dependencies and `"style": "radix-nova"` in `components.json`.
 5. **The shadcn CLI installs itself into `dependencies`.** It is tooling; it belongs in `devDependencies`.
 6. **`vinext check`** exists and should be run before assuming a Next.js feature works.

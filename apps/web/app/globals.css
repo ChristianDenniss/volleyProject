@@ -248,7 +248,7 @@ html.nav-pending {
 }
 
 /* Thumb only: no track or Windows increment/decrement carets.
-   Do not set scrollbar-width here on Chromium - that keeps the native
+   Do not set scrollbar-width here on Chromium — that keeps the native
    Windows bar (and its arrows). Firefox gets the standard properties below. */
 .thumb-scrollbar::-webkit-scrollbar {
   width: 10px;

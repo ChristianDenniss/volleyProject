@@ -12,7 +12,7 @@ function paramRegion(params: RegionSearchParams | undefined): string | undefined
   return Array.isArray(raw) ? raw[0] : raw;
 }
 
-/** URL `r` only - never cookies(), so public RSC can stay in the ISR cache. */
+/** URL `r` only — never cookies(), so public RSC can stay in the ISR cache. */
 export function getSiteRegion(params?: RegionSearchParams): SiteRegion {
   const fromParam = paramRegion(params);
   if (fromParam !== undefined) return parseSiteRegion(fromParam);

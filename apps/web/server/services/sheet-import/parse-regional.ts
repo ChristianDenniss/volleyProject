@@ -34,13 +34,13 @@ function mapHeader(raw: string): StatField | null {
   if (!key || key === "players" || key === "player") return null;
 
   const rules: Array<[RegExp, StatField]> = [
-    [/^(apeerrors|apeerror)$/, "miscErrors"], // not stored separately; fold into misc if needed - prefer skip
+    [/^(apeerrors|apeerror)$/, "miscErrors"], // not stored separately; fold into misc if needed — prefer skip
     [/^(apekills|apekill)$/, "apeKills"],
     [/^(apeattempts|apeattempt)$/, "apeAttempts"],
     [/^(spikingerrors|spikeerrors|spikingerror)$/, "spikingErrors"],
     [/^(spikekills|kills|kill)$/, "spikeKills"],
     [/^(spikeattempts|attempts|attempt)$/, "spikeAttempts"],
-    [/^(totalkills|totalkill)$/, "spikeKills"], // only if spike kills missing - handled in row parse
+    [/^(totalkills|totalkill)$/, "spikeKills"], // only if spike kills missing — handled in row parse
     [/^(totalattempts)$/, "spikeAttempts"],
     [/^(killblocks|blocks|totalblocks)$/, "blocks"],
     [/^(blockfollows|bfs|bf)$/, "blockFollows"],

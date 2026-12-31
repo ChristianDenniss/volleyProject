@@ -104,7 +104,7 @@ function isRosterRow(row: string[]): boolean {
   return rosterCells >= 2;
 }
 
-/** Ranking numbers sit alone in the merged name columns and are league ranks, not 1-20 roster indexes. */
+/** Ranking numbers sit alone in the merged name columns and are league ranks, not 1–20 roster indexes. */
 function isRankingRow(row: string[], previous?: string[]): boolean {
   if (isRosterRow(row)) return false;
   let ranks = 0;
@@ -217,7 +217,7 @@ function parseStackedTeamsTab(
 /**
  * Master TEAMS tabs lay out several groups stacked vertically in the same columns.
  * Each team header only owns players until the next Group divider (or another header
- * in that column) - otherwise Group B/C/D names leak into Group A rosters.
+ * in that column) — otherwise Group B/C/D names leak into Group A rosters.
  */
 export function parseMasterTeamsTab(
   csv: string,
@@ -443,7 +443,7 @@ export function parseMasterScheduleTab(
     return { games, warnings };
   }
 
-  // Playoffs: bracket cells - scan for adjacent team rows sharing score columns.
+  // Playoffs: bracket cells — scan for adjacent team rows sharing score columns.
   let currentRound = "Playoffs";
   let currentDate = `${fallbackYear}-01-01`;
 
@@ -514,7 +514,7 @@ export function parseMasterScheduleTab(
     }
   }
 
-  // Deduplicate noisy bracket parses - keep the best-scoring row when teams+round repeat.
+  // Deduplicate noisy bracket parses — keep the best-scoring row when teams+round repeat.
   const byPairRound = new Map<string, ParsedGame>();
   for (const game of games) {
     const pair = `${normalizeName(game.team1Name)}|${normalizeName(game.team2Name)}|${game.round}`;

@@ -19,7 +19,7 @@ export function displayName(value: string): string {
 }
 
 const SEASON_TEAMS_PREFIX =
-  /^(?:(?:season|chapter)\s+[ivxlcdm\d]+\s*)+[-|:\s\u2013]*(?:n\.?\s*a\.?|e\.?\s*u\.?|a\.?\s*s\.?)?\s*teams?\s+/i;
+  /^(?:(?:season|chapter)\s+[ivxlcdm\d]+\s*)+[-–|:\s]*(?:n\.?\s*a\.?|e\.?\s*u\.?|a\.?\s*s\.?)?\s*teams?\s+/i;
 
 /** Headers like `Teiko | 143 C VC` or `SEASON I - EU TEAMS Kaka | 11 C VC`. */
 export function parseTeamHeader(raw: string): string | null {

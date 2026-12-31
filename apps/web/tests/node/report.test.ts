@@ -35,7 +35,7 @@ describe("presentError", () => {
     expect(presentation.title).toContain("couldn't load league data");
     expect(presentation.body).toContain("Sorry about that");
     expect(presentation.summary).toContain("midnight UTC");
-    expect(presentation.body).not.toContain("\u2014");
+    expect(presentation.body).not.toContain("—");
   });
 
   it("shows a friendly D1 write-limit screen", () => {

@@ -11,7 +11,7 @@ describe("renderErrorHtml", () => {
     expect(html).toContain("couldn't load league data");
     expect(html).toContain("rvlLogo.png");
     expect(html).toContain("Refresh");
-    expect(html).not.toContain("\u2014");
+    expect(html).not.toContain("—");
   });
 
   it("escapes user-controlled error text", () => {

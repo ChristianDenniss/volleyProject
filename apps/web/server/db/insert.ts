@@ -27,7 +27,7 @@ export function chunkValues<T>(values: T[], max = 80): T[][] {
   return chunks;
 }
 
-/** @deprecated Prefer chunkValues - kept for call sites keyed on numeric ids. */
+/** @deprecated Prefer chunkValues — kept for call sites keyed on numeric ids. */
 export function chunkIds(ids: number[], max = 80): number[][] {
   return chunkValues(ids, max);
 }
@@ -134,7 +134,7 @@ function bindStatRow(row: StatInsertRow, now: number) {
   ];
 }
 
-/** One D1 batch call per up to 50 rows - avoids wide multi-row INSERT param limits. */
+/** One D1 batch call per up to 50 rows — avoids wide multi-row INSERT param limits. */
 export async function insertStatsIgnoreBatch(d1: D1Database, rows: StatInsertRow[]): Promise<void> {
   if (rows.length === 0) return;
   for (let index = 0; index < rows.length; index += D1_MAX_BATCH_STATEMENTS) {
