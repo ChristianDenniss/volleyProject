@@ -55,7 +55,7 @@ const NAV_GAP_CLASS = "gap-1";
 const NAV_GAP_PX = 4;
 
 const linkClass =
-  "whitespace-nowrap rounded-xs px-5 py-2 font-mono text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-rvl-dim no-underline transition-colors hover:text-rvl-ink lg:px-7 lg:py-2.5";
+  "inline-flex items-center leading-none whitespace-nowrap rounded-xs px-5 py-2 font-mono text-[0.74rem] font-semibold uppercase tracking-[0.1em] text-rvl-dim no-underline transition-colors hover:text-rvl-ink lg:px-7 lg:py-2.5";
 
 function accountLinks(isSignedIn: boolean) {
   return isSignedIn
@@ -168,12 +168,12 @@ export function SiteTopbarNav() {
           type="button"
           className={cn(
             linkClass,
-            "inline-flex cursor-pointer items-center gap-1 border-none bg-transparent aria-expanded:text-rvl-ink",
+            "cursor-pointer appearance-none gap-1 border-0 bg-transparent font-inherit aria-expanded:text-rvl-ink",
             moreActive && "bg-rvl-accent-bg text-rvl-on-accent hover:text-rvl-on-accent",
           )}
         >
           More
-          <ChevronDown className="size-3.5 opacity-70" />
+          <ChevronDown className="size-3 shrink-0 opacity-70" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -238,9 +238,9 @@ export function SiteTopbarNav() {
             NAV_GAP_CLASS,
           )}
         >
-          <span className={cn(linkClass, "inline-flex items-center gap-1")}>
+          <span className={cn(linkClass, "gap-1")}>
             More
-            <ChevronDown className="size-3.5 shrink-0 opacity-70" />
+            <ChevronDown className="size-3 shrink-0 opacity-70" aria-hidden="true" />
           </span>
           {isAdmin ? <span className={linkClass}>Admin</span> : null}
         </div>
@@ -262,7 +262,7 @@ export function SiteTopbarNav() {
             </li>
           ))}
 
-          <li className="flex items-center">{moreMenu}</li>
+          <li>{moreMenu}</li>
 
           {isAdmin ? (
             <li>
