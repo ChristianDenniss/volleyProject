@@ -2,7 +2,7 @@
 
 // src/components/VectorGraphPage.tsx
 
-import React, { useState, useMemo, useRef, useEffect, type ComponentRef } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback, type ComponentRef } from "react";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -106,8 +106,17 @@ const vectorGraph3d =
   "upto-md:flex upto-md:h-auto upto-md:flex-col upto-md:overflow-visible";
 
 const vectorGraphCanvas =
-  "h-full w-full upto-md:order-2 upto-md:h-[400px] upto-md:shrink-0 " +
+  "relative h-full w-full touch-none [&_canvas]:!touch-none upto-md:order-2 upto-md:h-[400px] upto-md:shrink-0 " +
   "upto-md:overflow-hidden upto-md:rounded-[8px] upto-md:bg-[#1a1a1a]";
+
+const zoomControls =
+  "pointer-events-none absolute right-3 bottom-3 z-20 hidden flex-col gap-2 upto-md:flex";
+
+const zoomButton =
+  "pointer-events-auto flex size-10 items-center justify-center rounded-[8px] border " +
+  "border-rvl-line bg-rvl-ground/95 text-[1.35rem] leading-none text-rvl-ink-2 " +
+  "shadow-[0_4px_6px_rgba(0,0,0,0.2)] transition-colors duration-200 ease-[ease] " +
+  "hover:bg-rvl-ground hover:text-text";
 
 const playerSearchContainer =
   "absolute top-[1rem] left-[1rem] z-[25] w-[224px] " +
@@ -614,6 +623,14 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
     setSearchQuery("");
   };
 
+  const zoomBy = useCallback((direction: "in" | "out") => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    if (direction === "in") controls.dollyIn(0.7);
+    else controls.dollyOut(0.7);
+    controls.update();
+  }, []);
+
   // Keyboard zoom controls
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
@@ -625,14 +642,10 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
 
       if (event.key === '+' || event.key === '=') {
         event.preventDefault();
-        if (controlsRef.current) {
-          controlsRef.current.dollyIn(0.5);
-        }
+        zoomBy("in");
       } else if (event.key === '-' || event.key === '_') {
         event.preventDefault();
-        if (controlsRef.current) {
-          controlsRef.current.dollyOut(0.5);
-        }
+        zoomBy("out");
       }
     };
 
@@ -640,7 +653,7 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
     return () => {
       window.removeEventListener('keydown', handleKeyPress);
     };
-  }, []);
+  }, [zoomBy]);
 
   // Early return AFTER all hooks
   if (vectorRows.length === 0) {
@@ -745,9 +758,11 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
           position: [centerX + cameraDistance, centerY + cameraDistance, centerZ + cameraDistance],
           fov: 50
         }}
+        style={{ touchAction: "none" }}
         onClick={handleCanvasClick}
-        onCreated={({ camera }) => {
+        onCreated={({ camera, gl }) => {
           cameraRef.current = camera;
+          gl.domElement.style.touchAction = "none";
         }}
       >
         <ambientLight intensity={0.5} />
@@ -778,8 +793,31 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
           enablePan={true}
           enableZoom={true}
           enableRotate={true}
+          zoomSpeed={1}
+          touches={{
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN,
+          }}
         />
       </Canvas>
+      <div className={zoomControls}>
+        <button
+          type="button"
+          className={zoomButton}
+          onClick={() => zoomBy("in")}
+          aria-label="Zoom in"
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className={zoomButton}
+          onClick={() => zoomBy("out")}
+          aria-label="Zoom out"
+        >
+          −
+        </button>
+      </div>
       </div>
       {!infoBoxHidden && (
         <div className={vectorGraphInfo}>
@@ -869,11 +907,10 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
             </button>
             {!controlsCollapsed && (
               <ul>
-                <li>Rotate: Left Click + Drag</li>
-                <li>Pan: Right Click + Drag</li>
-                <li>Zoom: Scroll</li>
-                <li>Zoom In / Out: + / - Keys</li>
-                <li>View player info: Hover</li>
+                <li>Rotate: Drag with one finger</li>
+                <li>Pan: Two fingers, or right-click drag</li>
+                <li>Zoom: Pinch, scroll, or + / −</li>
+                <li>View player info: Tap a point</li>
               </ul>
             )}
           </div>
