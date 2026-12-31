@@ -234,7 +234,7 @@ const collapseIcon =
   "ml-[0.5rem] pointer-events-none inline-block min-w-[12px]";
 
 const hoveredPlayerInfo =
-  "bg-rvl-accent-soft p-[0.75rem] rounded-[6px] mt-[0.5rem] border border-rvl-accent";
+  "bg-rvl-panel p-[0.75rem] rounded-[6px] mt-[0.5rem] border border-rvl-accent-soft";
 
 const playerInfoHeader = "flex justify-between items-center mb-[0.5rem]";
 
@@ -244,8 +244,8 @@ const playerInfoHeaderTitle =
   "mt-0 mr-0 mb-[0.5rem] ml-0 flex-1 text-rvl-accent text-[1rem] font-bold";
 
 const selectedBadge =
-  "bg-[#4ecdc4] text-white py-[0.25rem] px-[0.5rem] rounded-[4px] text-[0.75rem] " +
-  "font-semibold uppercase tracking-[0.5px]";
+  "bg-rvl-accent-bg text-rvl-on-accent py-[0.25rem] px-[0.5rem] rounded-[4px] " +
+  "font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em]";
 
 const clusterInfo =
   "mt-[0.5rem] pt-[0.5rem] border-t border-t-rvl-line";
