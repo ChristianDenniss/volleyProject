@@ -1,6 +1,11 @@
 import { SiteLink as Link } from "./site-link";
 
-const NAV = [
+const NAV: {
+  href: string;
+  label: string;
+  short?: string;
+  external: boolean;
+}[] = [
   { href: "/", label: "Home", external: false },
   { href: "https://discord.gg/volleyball", label: "RVL", external: true },
   {
@@ -9,9 +14,9 @@ const NAV = [
     external: true,
   },
   { href: "/about", label: "About", external: false },
-  { href: "/privacy-policy", label: "Privacy Policy", external: false },
-  { href: "/terms-of-service", label: "Terms of Service", external: false },
-  { href: "/contact", label: "Contact Us", external: false },
+  { href: "/privacy-policy", label: "Privacy Policy", short: "Privacy", external: false },
+  { href: "/terms-of-service", label: "Terms of Service", short: "Terms", external: false },
+  { href: "/contact", label: "Contact Us", short: "Contact", external: false },
   { href: "/credits", label: "Credits", external: false },
 ];
 
@@ -40,27 +45,35 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
             <nav className="flex flex-wrap gap-x-8 gap-y-3">
-              {NAV.map((link) =>
-                link.external ? (
+              {NAV.map((link) => {
+                const text = (
+                  <>
+                    <span className={link.short ? "upto-md:hidden" : undefined}>
+                      {link.label}
+                    </span>
+                    {link.short ? (
+                      <span className="hidden upto-md:inline">{link.short}</span>
+                    ) : null}
+                  </>
+                );
+                const className =
+                  "font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent";
+                return link.external ? (
                   <a
                     key={link.label}
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent"
+                    className={className}
                   >
-                    {link.label}
+                    {text}
                   </a>
                 ) : (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-ink-2 no-underline transition-colors hover:text-rvl-accent"
-                  >
-                    {link.label}
+                  <Link key={link.label} href={link.href} className={className}>
+                    {text}
                   </Link>
-                ),
-              )}
+                );
+              })}
             </nav>
 
             <div className="flex gap-5">

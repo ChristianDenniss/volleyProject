@@ -61,10 +61,9 @@ export default async function HomePage({
   const params = await searchParams;
   const { selected, query, trpc } = publicSite(params);
 
-  const [seasonRows, articleRows, playerCount] = await Promise.all([
+  const [seasonRows, articleRows] = await Promise.all([
     trpc.seasons.list(query),
     trpc.articles.list(),
-    trpc.players.count(query),
   ]);
 
   const season = seasonRows[0] ?? null;
@@ -122,11 +121,11 @@ export default async function HomePage({
             />
             <div className="absolute inset-0 bg-linear-to-t from-black via-black/35 to-black/10" />
             <div className="relative flex min-h-[min(78svh,820px)] flex-col justify-end px-5 pt-16 pb-36 sm:px-8 sm:pb-40 xl:px-14">
-              <span className="mb-4 inline-block w-fit border border-white/35 px-3 py-1.5 font-mono text-[0.64rem] uppercase tracking-[0.2em] text-white/85">
-                {season
-                  ? `Season ${season.seasonNumber} · ${phase} · ${selected.toUpperCase()} · ${playerCount.toLocaleString()} players`
-                  : `${playerCount.toLocaleString()} players tracked`}
-              </span>
+              {season ? (
+                <span className="mb-4 inline-block w-fit border border-white/35 px-3 py-1.5 font-mono text-[0.64rem] uppercase tracking-[0.2em] text-white/85">
+                  {`Season ${season.seasonNumber} · ${phase} · ${selected.toUpperCase()}`}
+                </span>
+              ) : null}
               <h1 className="max-w-[22ch] text-balance text-[2.2rem] font-black uppercase leading-[0.92] tracking-[-0.035em] text-white sm:text-[2.8rem] lg:text-[3.4rem]">
                 <Link href={`/articles/${featured.id}`} className="text-inherit no-underline">
                   {featured.title}
@@ -140,10 +139,7 @@ export default async function HomePage({
           </>
         ) : (
           <div className="relative flex min-h-[min(78svh,820px)] flex-col justify-end px-5 pt-16 pb-36 sm:px-8 sm:pb-40 xl:px-14">
-            <span className="mb-4 inline-block w-fit border border-white/35 px-3 py-1.5 font-mono text-[0.64rem] uppercase tracking-[0.2em] text-white/85">
-              {playerCount.toLocaleString()} players tracked
-            </span>
-            <h1 className="mt-5 max-w-[18ch] text-[2.4rem] font-black uppercase leading-[0.95] tracking-[-0.035em] text-white">
+            <h1 className="max-w-[18ch] text-[2.4rem] font-black uppercase leading-[0.95] tracking-[-0.035em] text-white">
               No featured story yet
             </h1>
             <p className="mt-4 max-w-[46ch] text-white/70">

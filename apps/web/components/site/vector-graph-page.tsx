@@ -2,7 +2,7 @@
 
 // src/components/VectorGraphPage.tsx
 
-import React, { useState, useMemo, useRef, useEffect, type ComponentRef } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback, type ComponentRef } from "react";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -94,18 +94,6 @@ const vectorGraphContent =
   "my-[20px] mx-0 bg-rvl-panel rounded-[8px] border border-rvl-line p-[1rem] " +
   "min-h-[600px] upto-md:min-h-[400px]";
 
-const vectorGraphFooter =
-  "my-[20px] mx-0 p-[20px] bg-rvl-panel rounded-[8px] border border-rvl-line";
-
-const infoBoxTitle =
-  "mt-0 mr-0 mb-[15px] ml-0 text-text text-[1.25rem] font-bold";
-
-const infoBoxP = "leading-[1.6] text-rvl-ink-2 mb-[10px]";
-
-/* `.info-box .version-info` (0,2,0) beats `.info-box p` for color and
-   margin-bottom. line-height: 1.6 still comes from the p rule. */
-const versionInfo = "leading-[1.6] text-[0.875rem] text-rvl-dim italic mb-0";
-
 const statusContainer =
   "text-center py-[4rem] px-[2rem] bg-rvl-panel rounded-[8px] border border-rvl-line";
 
@@ -114,9 +102,24 @@ const statusTitle = "text-text mb-[1rem] text-[1.5rem] font-bold";
 const errorText = "text-[#e53e3e] my-[0.5rem] mx-0";
 
 const vectorGraph3d =
-  "relative w-full h-[600px] rounded-[8px] overflow-hidden bg-[#1a1a1a] upto-md:h-[400px]";
+  "relative w-full h-[600px] rounded-[8px] overflow-hidden bg-[#1a1a1a] " +
+  "upto-md:flex upto-md:h-auto upto-md:flex-col upto-md:overflow-visible";
 
-const playerSearchContainer = "absolute top-[1rem] left-[1rem] z-[25] w-[224px]";
+const vectorGraphCanvas =
+  "relative h-full w-full touch-none [&_canvas]:!touch-none upto-md:order-2 upto-md:h-[400px] upto-md:shrink-0 " +
+  "upto-md:overflow-hidden upto-md:rounded-[8px] upto-md:bg-[#1a1a1a]";
+
+const zoomControls =
+  "pointer-events-none absolute right-3 bottom-3 z-20 hidden flex-col gap-2 upto-md:flex";
+
+const zoomButton =
+  "pointer-events-auto flex size-10 items-center justify-center rounded-[8px] border " +
+  "border-rvl-line bg-transparent text-[1.35rem] leading-none text-rvl-ink-2 " +
+  "transition-colors duration-200 ease-[ease] hover:bg-transparent hover:text-text";
+
+const playerSearchContainer =
+  "absolute top-[1rem] left-[1rem] z-[25] w-[224px] " +
+  "upto-md:relative upto-md:inset-auto upto-md:order-1 upto-md:z-auto upto-md:w-full upto-md:p-[0.75rem]";
 
 const playerSearchInput =
   "w-full py-[0.5rem] px-[0.75rem] text-[14px] border border-[#3a3a3a] rounded-[6px] " +
@@ -146,13 +149,16 @@ const archetypeLegend =
   "max-h-[calc(600px_-_5rem)] overflow-y-auto overflow-x-visible " +
   "pt-[0.75rem] px-[0.75rem] pb-[1rem] bg-[#1a1a1a] border border-[#3a3a3a] rounded-[6px] " +
   "shadow-[0_2px_4px_rgba(0,0,0,0.2)] flex flex-col gap-[0.5rem] " +
-  "transition-[transform] duration-300 ease-[ease-in-out]";
+  "transition-[transform] duration-300 ease-[ease-in-out] " +
+  "upto-md:relative upto-md:inset-auto upto-md:order-3 upto-md:z-auto upto-md:mt-3 " +
+  "upto-md:max-h-[16rem] upto-md:w-full upto-md:[transform:none]";
 
 const archetypeLegendToggle =
   "absolute top-[4rem] bg-transparent border-none rounded-none text-[1.1rem] font-semibold " +
   "text-[rgba(226,232,240,0.5)] cursor-pointer py-[0.25rem] px-[0.5rem] min-w-auto h-auto " +
   "flex items-center justify-center leading-[1] transition-all duration-200 ease-[ease] " +
-  "z-[15] opacity-[0.6] hover:text-[rgba(226,232,240,1)] hover:opacity-100";
+  "z-[15] opacity-[0.6] hover:text-[rgba(226,232,240,1)] hover:opacity-100 " +
+  "upto-md:hidden";
 
 const archetypeLegendItem =
   "flex items-center gap-[0.5rem] py-[0.375rem] px-[0.5rem] text-[#e2e8f0] text-[13px] " +
@@ -167,27 +173,11 @@ const archetypeLegendName =
 
 const archetypeLegendCount = "text-[#8a8a8a] text-[12px]";
 
-const archetypeLegendPopup =
-  "fixed min-w-[250px] max-w-[320px] w-max p-[1rem] bg-[#2a2a2a] border border-[#3a3a3a] " +
-  "rounded-[6px] text-[#e2e8f0] text-[12px] leading-[1.5] z-[10000] " +
-  "shadow-[0_4px_6px_rgba(0,0,0,0.3)] pointer-events-auto break-words whitespace-normal " +
-  "[transform:translateX(0.75rem)] " +
-  "before:content-[''] before:absolute before:right-[100%] before:top-[0.75rem] " +
-  "before:[border-width:6px] before:[border-style:solid] " +
-  "before:[border-top-color:transparent] before:[border-bottom-color:transparent] " +
-  "before:[border-left-color:transparent] before:[border-right-color:#2a2a2a]";
+const archetypeLegendInlineDetail =
+  "px-[0.5rem] pb-[0.5rem] pt-[0.25rem] text-[12px] leading-[1.5] text-[#e2e8f0] " +
+  "upto-md:col-span-2";
 
-const archetypePopupHeader =
-  "text-[14px] font-bold text-[#ffffff] mb-[0.5rem] pb-[0.5rem] border-b border-b-[#3a3a3a]";
-
-const archetypePopupDescription = "mb-[0.75rem] text-[#e2e8f0]";
-
-const archetypePopupThresholds = "mt-[0.75rem] pt-[0.75rem] border-t border-t-[#3a3a3a]";
-
-const archetypePopupThresholdsLabel =
-  "block text-[#ffffff] mb-[0.5rem] text-[11px] uppercase tracking-[0.5px]";
-
-const archetypePopupThresholdsText = "text-[#b0b0b0] text-[11px] leading-[1.6]";
+const archetypePopupDescription = "text-[#e2e8f0]";
 
 const vectorGraphEmpty =
   "flex flex-col items-center justify-center h-[600px] text-rvl-dim text-center p-[2rem] " +
@@ -204,9 +194,9 @@ const playerSets = "text-[0.75rem] opacity-90";
 
 const vectorGraphInfo =
   "absolute top-[1rem] right-[1rem] bg-rvl-ground/95 rounded-[8px] p-[1rem] " +
-  "min-w-[250px] max-w-[300px] min-h-[200px] shadow-[0_4px_6px_rgba(0,0,0,0.2)] z-[10] " +
+  "min-w-[250px] max-w-[300px] h-fit shadow-[0_4px_6px_rgba(0,0,0,0.2)] z-[10] " +
   "max-h-[calc(100%_-_2rem)] overflow-y-auto border border-rvl-line " +
-  "upto-md:relative upto-md:top-auto upto-md:right-auto upto-md:max-w-full " +
+  "upto-md:relative upto-md:top-auto upto-md:right-auto upto-md:order-4 upto-md:max-w-full " +
   "upto-md:mt-[1rem] upto-md:max-h-none";
 
 const infoBoxToggle =
@@ -244,7 +234,7 @@ const collapseIcon =
   "ml-[0.5rem] pointer-events-none inline-block min-w-[12px]";
 
 const hoveredPlayerInfo =
-  "bg-rvl-accent-soft p-[0.75rem] rounded-[6px] mt-[0.5rem] border border-rvl-accent";
+  "bg-rvl-panel p-[0.75rem] rounded-[6px] mt-[0.5rem] border border-rvl-accent-soft";
 
 const playerInfoHeader = "flex justify-between items-center mb-[0.5rem]";
 
@@ -254,8 +244,8 @@ const playerInfoHeaderTitle =
   "mt-0 mr-0 mb-[0.5rem] ml-0 flex-1 text-rvl-accent text-[1rem] font-bold";
 
 const selectedBadge =
-  "bg-[#4ecdc4] text-white py-[0.25rem] px-[0.5rem] rounded-[4px] text-[0.75rem] " +
-  "font-semibold uppercase tracking-[0.5px]";
+  "bg-rvl-accent-bg text-rvl-on-accent py-[0.25rem] px-[0.5rem] rounded-[4px] " +
+  "font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em]";
 
 const clusterInfo =
   "mt-[0.5rem] pt-[0.5rem] border-t border-t-rvl-line";
@@ -265,10 +255,6 @@ const clusterColorIndicator =
   "border border-rvl-line-strong";
 
 const similarityInfo = "mt-[0.5rem]";
-
-/* `.info-section p` / `.hovered-player-info p` beat `.archetype-description`
-   for size, color, and margin. font-style is the only property that lands. */
-const archetypeDescription = "italic";
 
 /* `.note { font-size: 0.8rem !important }` beats the p rule; color #718096
    loses to `.info-section p { color: #4a5568 }`. */
@@ -372,7 +358,6 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
   const [infoBoxHidden, setInfoBoxHidden] = useState<boolean>(false);
   const [playerInfoCollapsed, setPlayerInfoCollapsed] = useState<boolean>(false);
   const [controlsCollapsed, setControlsCollapsed] = useState<boolean>(true);
-  const [axesCollapsed, setAxesCollapsed] = useState<boolean>(true);
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const cameraRef = useRef<THREE.Camera | null>(null);
   // Track hovered points with their distances (using object instead of Map for React state)
@@ -383,9 +368,9 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
 
   // Compute PCA on all vectors and project to 3D (uses all 12 dimensions)
   const zVectors = vectorRows.map(row => row.zVector);
-  const { projections, model } = useMemo(() => {
+  const { projections } = useMemo(() => {
     if (vectorRows.length === 0) {
-      return { projections: [], model: null };
+      return { projections: [] };
     }
     return computePCA3D(zVectors);
   }, [vectorRows, zVectors]);
@@ -420,83 +405,10 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
     });
   }, [archetypeAssignments]);
 
-  // Get statistical thresholds for archetype
-  const getArchetypeThresholds = (archetypeId: string): string => {
-    const thresholds: Record<string, string> = {
-      "maverick": "Total errors >2.0/set OR spiking errors >1.2/set + setting errors >0.4/set OR spiking errors >1.5/set OR setting errors >1.0/set",
-      "inconsistent": "Total errors 1.2-2.0/set AND (multiple error types OR spiking errors >0.9/set OR setting errors >0.6/set)",
-      "precise": "Total errors <0.6/set AND spiking errors <0.35/set AND setting errors <0.25/set",
-      "tireless": "Spike attempts >9.0/set OR ape attempts >4.0/set OR assists >12.0/set",
-      "workhorse": "Spike attempts >4.0/set OR ape attempts >1.5/set OR assists >7.0/set (but not Tireless)",
-      "stalwart": "High volume (spike attempts >5.0/set OR ape attempts >2.0/set OR assists >8.0/set) AND total errors <0.8/set AND spiking errors <0.5/set AND setting errors <0.3/set",
-      "opportunistic": "Low volume (attempts <3.0/set) but high impact (kills >1.5/set with >45% kill rate)",
-      "selective": "Very low volume: spike attempts <1.5/set AND ape attempts <0.5/set AND assists <2.0/set AND digs <2.0/set",
-      "steady": "Low attempts (spike <2.0/set, ape <0.5/set) AND low errors (spiking <0.3/set, setting <0.2/set, serving <0.2/set)",
-      "striker": "Kills >2.5 spike/set OR >1.0 ape/set AND attempts >4.0 spike/set OR >1.5 ape/set",
-      "piercer": "Kills >2.5 spike/set OR >1.2 ape/set AND kill rate >52% AND total kills >2.5/set AND attempts ≥2.5/set",
-      "guardian": "Digs >3.0/set OR blocks >1.0/set",
-      "playmaker": "Assists >6.0/set",
-      "finisher": "Spike kills >2.5/set OR ape kills >1.0/set",
-      "intimidator": "Blocks >1.0/set OR block follows >1.5/set",
-      "bomber": "Aces >0.8/set",
-      "versatile": "Multiple roles: (offense + defense) OR (offense + setting) OR (defense + setting)",
-      "jack-of-all-trades": "3+ stats in 0.5-3.0 range across multiple categories",
-      "perfectly-balanced": "Offense 1.5-4.0/set AND defense 1.5-4.0/set AND setting 1.5-4.0/set AND all within 1.5 of each other AND errors <1.0/set",
-      "unicorn": "Elite in 3+ categories: offense (>3.5 kills/set), setting (>8.0 assists/set), defense (>4.5 digs/set OR >1.5 blocks/set), serving (>1.2 aces/set), or efficiency (>60% kill rate)",
-      "sniper": "Kill rate >55% AND kills >2.5/set AND spiking errors <0.8/set AND setting errors <0.3/set",
-      "gunslinger": "Total attempts >9.0/set AND total kills >5.0/set AND total errors >2.0/set",
-      "anchor": "Low attempts (spike <2.0/set, ape <0.5/set) AND low errors (spiking <0.3/set, setting <0.2/set, serving <0.2/set)",
-      "technician": "Total errors <0.4/set AND spiking errors <0.25/set AND setting errors <0.15/set AND attempts ≥3.0/set AND kill rate >50% AND kills ≥2.0/set",
-      "maverick-playmaker": "High errors (Maverick) AND assists >6.0/set (Playmaker)",
-      "playmaking-striker": "Assists >6.0/set (Playmaker) AND (kills >2.5 spike/set OR >1.0 ape/set) AND (attempts >4.0 spike/set OR >1.5 ape/set) (Striker)",
-      "playmaking-piercer": "Assists >6.0/set (Playmaker) AND (kills >3.0 spike/set OR >1.5 ape/set) AND kill rate >55% AND total kills >3.0/set (Piercer)",
-      "playmaking-intimidator": "Assists >6.0/set (Playmaker) AND blocks >1.0/set OR block follows >1.5/set (Intimidator)",
-      "intimidating-playmaker": "Blocks >1.0/set OR block follows >1.5/set (Intimidator) AND assists >6.0/set (Playmaker)"
-    };
-    return thresholds[archetypeId] || "Statistical thresholds vary based on combination";
-  };
-
-  // State for clicked archetype popup
   const [clickedArchetype, setClickedArchetype] = useState<string | null>(null);
-  const [popupPosition, setPopupPosition] = useState<{ left: number; top: number } | null>(null);
   const [legendHidden, setLegendHidden] = useState<boolean>(false);
   const legendRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
-  
-  // Update popup position when clicked archetype changes
-  useEffect(() => {
-    if (clickedArchetype && legendRef.current) {
-      const itemEl = itemRefs.current.get(clickedArchetype);
-      if (itemEl) {
-        const itemRect = itemEl.getBoundingClientRect();
-        const legendRect = legendRef.current.getBoundingClientRect();
-        setPopupPosition({
-          left: legendRect.right + 12,
-          top: itemRect.top
-        });
-      }
-    } else {
-      setPopupPosition(null);
-    }
-  }, [clickedArchetype]);
-  
-  // Update popup position when clicked archetype changes
-  useEffect(() => {
-    if (clickedArchetype && legendRef.current) {
-      const itemEl = itemRefs.current.get(clickedArchetype);
-      if (itemEl) {
-        const itemRect = itemEl.getBoundingClientRect();
-        const legendRect = legendRef.current.getBoundingClientRect();
-        setPopupPosition({
-          left: legendRect.right + 12,
-          top: itemRect.top
-        });
-      }
-    } else {
-      setPopupPosition(null);
-    }
-  }, [clickedArchetype]);
-  
+
   const points = useMemo(() => {
     if (vectorRows.length === 0) return [];
     return vectorRows.map((row, idx) => {
@@ -710,6 +622,14 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
     setSearchQuery("");
   };
 
+  const zoomBy = useCallback((direction: "in" | "out") => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    if (direction === "in") controls.dollyIn(0.7);
+    else controls.dollyOut(0.7);
+    controls.update();
+  }, []);
+
   // Keyboard zoom controls
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
@@ -721,14 +641,10 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
 
       if (event.key === '+' || event.key === '=') {
         event.preventDefault();
-        if (controlsRef.current) {
-          controlsRef.current.dollyIn(0.5);
-        }
+        zoomBy("in");
       } else if (event.key === '-' || event.key === '_') {
         event.preventDefault();
-        if (controlsRef.current) {
-          controlsRef.current.dollyOut(0.5);
-        }
+        zoomBy("out");
       }
     };
 
@@ -736,7 +652,7 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
     return () => {
       window.removeEventListener('keydown', handleKeyPress);
     };
-  }, []);
+  }, [zoomBy]);
 
   // Early return AFTER all hooks
   if (vectorRows.length === 0) {
@@ -786,26 +702,45 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
             className={`${archetypeLegend} ${legendHidden ? "[transform:translateX(calc(-100%_+_40px))]" : "[transform:translateX(0)]"}`}
             ref={legendRef}
           >
-            {!legendHidden &&
-              archetypeCounts.map(({ archetype, count }) => (
-                <button
-                  key={archetype.id}
-                  type="button"
-                  ref={(el) => {
-                    if (el) itemRefs.current.set(archetype.id, el);
-                    else itemRefs.current.delete(archetype.id);
-                  }}
-                  className={`${archetypeLegendItem} border-0 bg-transparent p-0 text-left`}
-                  onClick={() => setClickedArchetype(clickedArchetype === archetype.id ? null : archetype.id)}
-                >
-                  <span
-                    className={archetypeLegendColor}
-                    style={{ backgroundColor: archetype.color }}
-                  />
-                  <span className={archetypeLegendName}>{archetype.name}</span>
-                  <span className={archetypeLegendCount}>({count})</span>
-                </button>
+            <div
+              className={
+                legendHidden
+                  ? "hidden upto-md:grid upto-md:grid-cols-2 upto-md:gap-x-1 upto-md:gap-y-1"
+                  : "flex flex-col gap-[0.5rem] upto-md:grid upto-md:grid-cols-2 upto-md:gap-x-1 upto-md:gap-y-1"
+              }
+            >
+              {(clickedArchetype
+                ? [
+                    ...archetypeCounts.filter((entry) => entry.archetype.id === clickedArchetype),
+                    ...archetypeCounts.filter((entry) => entry.archetype.id !== clickedArchetype),
+                  ]
+                : archetypeCounts
+              ).map(({ archetype, count }, index) => (
+                <React.Fragment key={archetype.id}>
+                  <button
+                    type="button"
+                    className={`${archetypeLegendItem} min-w-0 border-0 bg-transparent p-0 text-left${clickedArchetype === archetype.id ? " bg-[#2a2a2a] upto-md:col-span-2" : ""}`}
+                    onClick={() => {
+                      const next = clickedArchetype === archetype.id ? null : archetype.id;
+                      setClickedArchetype(next);
+                      if (next) legendRef.current?.scrollTo({ top: 0 });
+                    }}
+                  >
+                    <span
+                      className={archetypeLegendColor}
+                      style={{ backgroundColor: archetype.color }}
+                    />
+                    <span className={archetypeLegendName}>{archetype.name}</span>
+                    <span className={archetypeLegendCount}>({count})</span>
+                  </button>
+                  {index === 0 && clickedArchetype === archetype.id ? (
+                    <div className={archetypeLegendInlineDetail}>
+                      <div className={archetypePopupDescription}>{archetype.description}</div>
+                    </div>
+                  ) : null}
+                </React.Fragment>
               ))}
+            </div>
           </div>
           <button
             className={`${archetypeLegendToggle} ${legendHidden ? "left-[0.75rem]" : "left-[calc(1rem_+_224px_+_1.5rem)]"}`}
@@ -816,35 +751,17 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
           </button>
         </>
       )}
-      {/* Popup rendered outside legend to escape overflow constraints */}
-      {clickedArchetype && popupPosition && (() => {
-        const archetype = archetypeCounts.find(a => a.archetype.id === clickedArchetype)?.archetype;
-        if (!archetype) return null;
-        return (
-          <div 
-            className={archetypeLegendPopup}
-            style={{
-              left: `${popupPosition.left}px`,
-              top: `${popupPosition.top}px`
-            }}
-          >
-            <div className={archetypePopupHeader}>{archetype.name}</div>
-            <div className={archetypePopupDescription}>{archetype.description}</div>
-            <div className={archetypePopupThresholds}>
-              <strong className={archetypePopupThresholdsLabel}>Statistical Thresholds:</strong>
-              <div className={archetypePopupThresholdsText}>{getArchetypeThresholds(archetype.id)}</div>
-            </div>
-          </div>
-        );
-      })()}
+      <div className={vectorGraphCanvas}>
       <Canvas
         camera={{
           position: [centerX + cameraDistance, centerY + cameraDistance, centerZ + cameraDistance],
           fov: 50
         }}
+        style={{ touchAction: "none" }}
         onClick={handleCanvasClick}
-        onCreated={({ camera }) => {
+        onCreated={({ camera, gl }) => {
           cameraRef.current = camera;
+          gl.domElement.style.touchAction = "none";
         }}
       >
         <ambientLight intensity={0.5} />
@@ -875,8 +792,32 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
           enablePan={true}
           enableZoom={true}
           enableRotate={true}
+          zoomSpeed={1}
+          touches={{
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN,
+          }}
         />
       </Canvas>
+      <div className={zoomControls}>
+        <button
+          type="button"
+          className={zoomButton}
+          onClick={() => zoomBy("in")}
+          aria-label="Zoom in"
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className={zoomButton}
+          onClick={() => zoomBy("out")}
+          aria-label="Zoom out"
+        >
+          −
+        </button>
+      </div>
+      </div>
       {!infoBoxHidden && (
         <div className={vectorGraphInfo}>
           <button 
@@ -931,7 +872,6 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
                                 />
                                 ({archetypePlayers.length} players)
                               </p>
-                              <p className={archetypeDescription}>{archetype.description}</p>
                             </div>
                           );
                         }
@@ -966,39 +906,11 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
             </button>
             {!controlsCollapsed && (
               <ul>
-                <li>Rotate: Left Click + Drag</li>
-                <li>Pan: Right Click + Drag</li>
-                <li>Zoom: Scroll</li>
-                <li>Zoom In / Out: + / - Keys</li>
-                <li>View player info: Hover</li>
+                <li>Rotate: Drag with one finger</li>
+                <li>Pan: Two fingers, or right-click drag</li>
+                <li>Zoom: Pinch, scroll, or + / −</li>
+                <li>View player info: Tap a point</li>
               </ul>
-            )}
-          </div>
-          
-          <div className={infoSection}>
-            <button
-              type="button"
-              className={`${infoSectionHeader} ${axesCollapsed ? "mb-0" : "mb-[0.5rem]"} w-full appearance-none border-0 bg-transparent p-0 text-left`}
-              onClick={() => setAxesCollapsed(!axesCollapsed)}
-              aria-expanded={!axesCollapsed}
-            >
-              <h4 className={infoSectionHeaderTitle}>Axes (PCA)</h4>
-              <span className={collapseIcon}>{axesCollapsed ? '▶' : '▼'}</span>
-            </button>
-            {!axesCollapsed && (
-              <>
-                <p>X: First Principal Component (PC1)</p>
-                <p>Y: Second Principal Component (PC2)</p>
-                <p>Z: Third Principal Component (PC3)</p>
-                {model?.explainedVariance && model.explainedVariance.length > 0 && (
-                  <p className={note}>
-                    Variance explained: PC1: {(((model.explainedVariance[0] ?? 0) / model.explainedVariance.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1)}%, 
-                    PC2: {(((model.explainedVariance[1] ?? 0) / model.explainedVariance.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1)}%, 
-                    PC3: {(((model.explainedVariance[2] ?? 0) / model.explainedVariance.reduce((a: number, b: number) => a + b, 0)) * 100).toFixed(1)}%
-                  </p>
-                )}
-                <p className={note}>Uses all 12 statistical dimensions via PCA.</p>
-              </>
             )}
           </div>
         </div>
@@ -1108,13 +1020,6 @@ export function VectorGraphPage({
           <label>Players in Graph:</label>
           <div className={statValueLarge}>{vectorRows.length}</div>
         </div>
-
-        {selectedSeasonNumber && (
-          <div className={controlGroup}>
-            <label>Selected Season:</label>
-            <div className={statValueLarge}>{selectedSeasonNumber}</div>
-          </div>
-        )}
       </div>
 
       {/* PCA Components Row */}
@@ -1257,24 +1162,6 @@ export function VectorGraphPage({
 
       <div className={vectorGraphContent}>
         <VectorGraph3D vectorRows={vectorRows} />
-      </div>
-
-      <div className={vectorGraphFooter}>
-        <div>
-          <h3 className={infoBoxTitle}>About This Visualization</h3>
-          <p className={infoBoxP}>
-            This graph represents players as vectors in a 13-dimensional statistical space, projected
-            into 3D for visualization. Each player's position is determined by their normalized (z-scored)
-            performance across multiple statistical categories.
-          </p>
-          <p className={infoBoxP}>
-            <strong>Statistical Dimensions Used (13 total):</strong> Spike kills per set, Spike attempts per set, 
-            APE kills per set, APE attempts per set, Blocks per set, Assists per set, Aces per set, 
-            Digs per set, Block follows per set, Spiking errors per set, Setting errors per set, 
-            Serving errors per set, and Misc errors per set.
-          </p>
-          <p className={versionInfo}>Vector Version: v2 | Projection: PCA (Principal Component Analysis)</p>
-        </div>
       </div>
     </div>
   );

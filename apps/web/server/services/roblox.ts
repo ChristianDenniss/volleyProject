@@ -129,17 +129,44 @@ export async function avatarHeadshotByUsername(
   );
 }
 
+export function parseAvatarThumbnail(value: string | null | undefined): AvatarThumbnail {
+  return value === "headshot" ? "headshot" : "full";
+}
+
+export function parseAvatarFormat(value: string | null | undefined): "json" | "image" {
+  return value === "image" ? "image" : "json";
+}
+
+export function avatarLookupResponse(
+  avatarUrl: string | null,
+  options: { format: "json" | "image"; requestUrl: string },
+): Response {
+  if (options.format === "image") {
+    const location = avatarUrl ?? new URL("/images/pfpLogo.png", options.requestUrl).href;
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: location,
+        "Cache-Control": "private, max-age=300",
+      },
+    });
+  }
+  if (!avatarUrl) return Response.json({ avatarUrl: null }, { status: 404 });
+  return Response.json({ avatarUrl });
+}
+
 export async function avatarFor(
   input: { name: string; robloxUserId?: string | null | undefined },
   fetchImpl: typeof fetch = fetch,
+  type: AvatarThumbnail = "full",
 ): Promise<string | null> {
   const id = numericRobloxUserId(input.robloxUserId) ?? "";
   return cachedAvatar(
-    `https://volley.internal/cache/roblox-avatar/${id}/${input.name.trim().toLowerCase()}`,
+    `https://volley.internal/cache/roblox-avatar/${type}/${id}/${input.name.trim().toLowerCase()}`,
     async () => {
-      const byId = await avatarByUserId(input.robloxUserId ?? "", fetchImpl);
+      const byId = await avatarByUserId(input.robloxUserId ?? "", fetchImpl, type);
       if (byId) return byId;
-      return avatarByUsername(input.name, fetchImpl);
+      return avatarByUsername(input.name, fetchImpl, type);
     },
     fetchImpl,
   );
