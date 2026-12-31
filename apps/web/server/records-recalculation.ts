@@ -16,6 +16,9 @@ interface CountingMetric {
 
 const COUNTING_METRIC_LIST: CountingMetric[] = [
   { metric: "spike kills", column: "spike_kills", expression: "s.spike_kills" },
+  { metric: "total kills", column: "total_kills", expression: KILLS },
+  { metric: "total attempts", column: "total_attempts", expression: ATTEMPTS },
+  { metric: "total errors", column: "total_errors", expression: ERRORS },
   { metric: "assists", column: "assists", expression: "s.assists" },
   { metric: "ape kills", column: "ape_kills", expression: "s.ape_kills" },
   { metric: "digs", column: "digs", expression: "s.digs" },
@@ -28,9 +31,6 @@ const COUNTING_METRIC_LIST: CountingMetric[] = [
   { metric: "spike errors", column: "spiking_errors", expression: "s.spiking_errors" },
   { metric: "spike attempts", column: "spike_attempts", expression: "s.spike_attempts" },
   { metric: "ape attempts", column: "ape_attempts", expression: "s.ape_attempts" },
-  { metric: "total kills", column: "total_kills", expression: KILLS },
-  { metric: "total attempts", column: "total_attempts", expression: ATTEMPTS },
-  { metric: "total errors", column: "total_errors", expression: ERRORS },
 ];
 
 export const COUNTING_METRICS: Record<Exclude<Metric, "spiking percentage">, string> =

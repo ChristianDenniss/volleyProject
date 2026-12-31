@@ -41,6 +41,9 @@ export const AWARD_TYPES = [
 
 export const RECORD_METRICS = [
   "spike kills",
+  "total kills",
+  "total attempts",
+  "total errors",
   "assists",
   "ape kills",
   "digs",
@@ -53,9 +56,6 @@ export const RECORD_METRICS = [
   "spike errors",
   "spike attempts",
   "ape attempts",
-  "total kills",
-  "total attempts",
-  "total errors",
   "spiking percentage",
 ] as const;
 
