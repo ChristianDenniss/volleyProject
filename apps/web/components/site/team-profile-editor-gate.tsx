@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from "@/lib/trpc";
-import { TeamProfileEditor } from "./team-profile-editor";
+import { TeamProfileEditor, type TeamProfileSaved } from "./team-profile-editor";
 import { useLiveSession } from "./use-live-session";
 
 export function TeamProfileEditorGate({
@@ -9,11 +9,13 @@ export function TeamProfileEditorGate({
   teamName,
   logoUrl,
   description,
+  onSaved,
 }: {
   teamId: number;
   teamName: string;
   logoUrl: string | null;
   description: string | null;
+  onSaved?: ((next: TeamProfileSaved) => void) | undefined;
 }) {
   const live = useLiveSession();
   const allowed = trpc.teams.canManageProfile.useQuery(
@@ -29,6 +31,7 @@ export function TeamProfileEditorGate({
       teamName={teamName}
       logoUrl={logoUrl}
       description={description}
+      onSaved={onSaved}
     />
   );
 }
