@@ -2,7 +2,9 @@
 
 import { SiteLink as Link } from "./site-link";
 import { GuestMenu } from "./guest-menu";
+import { SiteAvatar } from "./site-avatar";
 import { useLiveSession } from "./use-live-session";
+import { robloxLookupName } from "@/lib/roblox-avatar";
 
 export function SiteAccount() {
   const live = useLiveSession();
@@ -25,8 +27,8 @@ export function SiteAccount() {
         {user.name}
       </span>
       <Link href="/profile" className="block size-8">
-        <img
-          src={user.image ?? "/images/pfpLogo.png"}
+        <SiteAvatar
+          name={robloxLookupName(user)}
           alt="Profile"
           className="size-8 rounded-xs border border-rvl-line object-cover"
         />

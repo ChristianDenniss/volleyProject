@@ -4,7 +4,10 @@ import {
   avatarByUsername,
   avatarFor,
   avatarHeadshotByUsername,
+  avatarLookupResponse,
   numericRobloxUserId,
+  parseAvatarFormat,
+  parseAvatarThumbnail,
 } from "@server/services/roblox";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -124,5 +127,47 @@ describe("avatarByUserId", () => {
     const fetchImpl = vi.fn();
     await expect(avatarByUserId("abc", fetchImpl as typeof fetch)).resolves.toBeNull();
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe("avatar lookup responses", () => {
+  it("parses thumbnail and format query values", () => {
+    expect(parseAvatarThumbnail("headshot")).toBe("headshot");
+    expect(parseAvatarThumbnail("full")).toBe("full");
+    expect(parseAvatarThumbnail(null)).toBe("full");
+    expect(parseAvatarFormat("image")).toBe("image");
+    expect(parseAvatarFormat(null)).toBe("json");
+  });
+
+  it("redirects image format to a live thumbnail, not a stored hash", () => {
+    const response = avatarLookupResponse("https://tr.rbxcdn.com/fresh.png", {
+      format: "image",
+      requestUrl: "https://volleyball4-2.com/api/roblox/avatar/luvlate?format=image",
+    });
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("https://tr.rbxcdn.com/fresh.png");
+  });
+
+  it("falls back to the local placeholder when the thumbnail is missing", () => {
+    const response = avatarLookupResponse(null, {
+      format: "image",
+      requestUrl: "https://volleyball4-2.com/api/roblox/avatar/luvlate?format=image",
+    });
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe("https://volleyball4-2.com/images/pfpLogo.png");
+  });
+});
+
+describe("avatarFor headshot", () => {
+  it("requests the headshot thumbnail when asked", async () => {
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      expect(url).toContain("/v1/users/avatar-headshot?userIds=327211334");
+      return jsonResponse({ data: [{ imageUrl: "https://tr.rbxcdn.com/headshot.png" }] });
+    });
+
+    await expect(
+      avatarFor({ name: "luvlate", robloxUserId: "327211334" }, fetchImpl as typeof fetch, "headshot"),
+    ).resolves.toBe("https://tr.rbxcdn.com/headshot.png");
   });
 });

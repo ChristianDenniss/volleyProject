@@ -95,6 +95,7 @@ export async function profile(db: Db, id: string) {
         id: linked.id,
         name: linked.name,
         position: linked.position,
+        robloxUserId: linked.robloxUserId,
         teams: await listTeams(db, linked.id),
       }
     : null;

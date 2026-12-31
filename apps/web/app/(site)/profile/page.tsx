@@ -6,6 +6,8 @@ import { requireSession } from "@server/session";
 import { api } from "@server/trpc/server";
 import { PageHeader, PageMetric } from "@components/site/page-header";
 import { ProfileSettings } from "@components/site/profile-settings";
+import { SiteAvatar } from "@components/site/site-avatar";
+import { robloxLookupName } from "@/lib/roblox-avatar";
 
 const ROLE_LABELS = {
   streamed: "Streamed",
@@ -40,8 +42,9 @@ export default async function ProfilePage() {
         title={profile.name}
         description="Your account on the league platform and the work you have logged."
         meta={
-          <img
-            src={profile.image ?? "/images/pfpLogo.png"}
+          <SiteAvatar
+            name={robloxLookupName(profile)}
+            robloxUserId={linked?.robloxUserId ?? null}
             alt=""
             className="size-40 border border-rvl-line object-cover sm:size-52 lg:size-64"
           />

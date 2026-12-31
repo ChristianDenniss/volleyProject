@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 const session = vi.hoisted(() => ({
-  data: null as { user: { name: string; image: string | null; role?: string } } | null,
+  data: null as {
+    user: { name: string; email?: string; image: string | null; role?: string };
+  } | null,
   isPending: true,
 }));
 
@@ -38,5 +40,25 @@ describe("SiteAccount", () => {
 
     expect(screen.getByLabelText("Signed out")).toBeDefined();
     expect(screen.queryByText("fixtureplayer")).toBeNull();
+  });
+
+  it("loads a live Roblox headshot instead of a stored CDN hash", () => {
+    session.isPending = false;
+    session.data = {
+      user: {
+        name: "LuvLate",
+        email: "LuvLate",
+        image:
+          "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-stale-Png/150/150/AvatarHeadshot/Png/noFilter",
+        role: "user",
+      },
+    };
+
+    render(<SiteAccount />);
+
+    expect(screen.getByAltText("Profile")).toHaveProperty(
+      "src",
+      expect.stringContaining("/api/roblox/avatar/LuvLate?type=headshot&format=image"),
+    );
   });
 });
