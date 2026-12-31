@@ -99,65 +99,88 @@ export function SiteTopbarNav() {
   ];
   const moreActive = moreHrefs.some((link) => isActive(link.href));
 
-  const morePanel = () => (
-    <div className="grid grid-cols-2 gap-x-6 p-1">
+  const linkItems = (links: { href: string; label: string }[]) =>
+    links.map((link) => (
+      <DropdownMenuItem key={link.href} asChild>
+        <Link href={link.href}>{link.label}</Link>
+      </DropdownMenuItem>
+    ));
+
+  const accountBlock = (
+    <>
+      <DropdownMenuLabel>Account</DropdownMenuLabel>
+      {live.isPending ? (
+        <div className="px-2 py-1.5" aria-hidden>
+          <span className="block h-4 w-20 animate-pulse bg-rvl-line" />
+        </div>
+      ) : (
+        linkItems(account)
+      )}
+      {isAdmin ? (
+        <DropdownMenuItem asChild>
+          <Link href="/portal">Admin</Link>
+        </DropdownMenuItem>
+      ) : null}
+    </>
+  );
+
+  const communityBlock = (
+    <>
+      <DropdownMenuLabel>Community</DropdownMenuLabel>
+      {EXTERNAL.map((link) => (
+        <DropdownMenuItem key={link.href} asChild>
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label}
+            <ExternalLink className="ml-auto size-3.5 opacity-60" />
+          </a>
+        </DropdownMenuItem>
+      ))}
+    </>
+  );
+
+  const morePanel = (columns: 1 | 2) => (
+    <div
+      className={columns === 2 ? "grid grid-cols-2 gap-x-6 p-1" : "flex flex-col"}
+    >
       {overflowPrimary.length > 0 ? (
         <>
-          <DropdownMenuLabel className="col-span-2">Navigation</DropdownMenuLabel>
-          {overflowPrimary.map((link) => (
-            <DropdownMenuItem key={link.href} asChild>
-              <Link href={link.href}>{link.label}</Link>
-            </DropdownMenuItem>
-          ))}
-          <div className="col-span-2 py-1">
+          <DropdownMenuLabel className={columns === 2 ? "col-span-2" : undefined}>
+            Navigation
+          </DropdownMenuLabel>
+          {linkItems(overflowPrimary)}
+          <div className={cn("py-1", columns === 2 && "col-span-2")}>
             <DropdownMenuSeparator className="m-0" />
           </div>
         </>
       ) : null}
-      <div>
-        <DropdownMenuLabel>League</DropdownMenuLabel>
-        {LEAGUE.map((link) => (
-          <DropdownMenuItem key={link.href} asChild>
-            <Link href={link.href}>{link.label}</Link>
-          </DropdownMenuItem>
-        ))}
-      </div>
-      <div>
-        <DropdownMenuLabel>The site</DropdownMenuLabel>
-        {SITE.map((link) => (
-          <DropdownMenuItem key={link.href} asChild>
-            <Link href={link.href}>{link.label}</Link>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Account</DropdownMenuLabel>
-        {live.isPending ? (
-          <div className="px-2 py-1.5" aria-hidden>
-            <span className="block h-4 w-20 animate-pulse bg-rvl-line" />
+      {columns === 2 ? (
+        <>
+          <div>
+            <DropdownMenuLabel>League</DropdownMenuLabel>
+            {linkItems(LEAGUE)}
           </div>
-        ) : (
-          account.map((link) => (
-            <DropdownMenuItem key={link.href} asChild>
-              <Link href={link.href}>{link.label}</Link>
-            </DropdownMenuItem>
-          ))
-        )}
-        {isAdmin ? (
-          <DropdownMenuItem asChild>
-            <Link href="/portal">Admin</Link>
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Community</DropdownMenuLabel>
-        {EXTERNAL.map((link) => (
-          <DropdownMenuItem key={link.href} asChild>
-            <a href={link.href} target="_blank" rel="noopener noreferrer">
-              {link.label}
-              <ExternalLink className="ml-auto size-3.5 opacity-60" />
-            </a>
-          </DropdownMenuItem>
-        ))}
-      </div>
+          <div>
+            <DropdownMenuLabel>The site</DropdownMenuLabel>
+            {linkItems(SITE)}
+            <DropdownMenuSeparator />
+            {accountBlock}
+            <DropdownMenuSeparator />
+            {communityBlock}
+          </div>
+        </>
+      ) : (
+        <>
+          <DropdownMenuLabel>League</DropdownMenuLabel>
+          {linkItems(LEAGUE)}
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel>The site</DropdownMenuLabel>
+          {linkItems(SITE)}
+          <DropdownMenuSeparator />
+          {accountBlock}
+          <DropdownMenuSeparator />
+          {communityBlock}
+        </>
+      )}
     </div>
   );
 
@@ -182,7 +205,7 @@ export function SiteTopbarNav() {
         collisionPadding={12}
         className="max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(calc(100vw-2rem),28rem)] overflow-y-auto p-0"
       >
-        {morePanel()}
+        {morePanel(2)}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -200,14 +223,18 @@ export function SiteTopbarNav() {
             <Menu />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" sideOffset={12} className="min-w-72 p-0">
+        <DropdownMenuContent
+          align="start"
+          sideOffset={12}
+          className="w-52 max-w-[calc(100vw-1.5rem)] p-1"
+        >
           {PRIMARY.map((link) => (
             <DropdownMenuItem key={link.href} asChild>
               <Link href={link.href}>{link.label}</Link>
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          {morePanel()}
+          {morePanel(1)}
         </DropdownMenuContent>
       </DropdownMenu>
 
