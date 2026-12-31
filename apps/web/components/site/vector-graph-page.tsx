@@ -189,7 +189,8 @@ const archetypeLegendPopup =
   "upto-md:hidden";
 
 const archetypeLegendInlineDetail =
-  "hidden px-[0.5rem] pb-[0.5rem] text-[12px] leading-[1.5] text-[#e2e8f0] upto-md:block";
+  "hidden px-[0.5rem] pb-[0.5rem] pt-[0.25rem] text-[12px] leading-[1.5] text-[#e2e8f0] " +
+  "upto-md:col-span-2 upto-md:block";
 
 const archetypePopupHeader =
   "text-[14px] font-bold text-[#ffffff] mb-[0.5rem] pb-[0.5rem] border-b border-b-[#3a3a3a]";
@@ -800,36 +801,51 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
             className={`${archetypeLegend} ${legendHidden ? "[transform:translateX(calc(-100%_+_40px))]" : "[transform:translateX(0)]"}`}
             ref={legendRef}
           >
-            <div className={legendHidden ? "hidden upto-md:flex upto-md:flex-col upto-md:gap-[0.5rem]" : "flex flex-col gap-[0.5rem]"}>
-              {archetypeCounts.map(({ archetype, count }) => (
-                <div key={archetype.id} className="flex flex-col">
-                  <button
-                    type="button"
-                    ref={(el) => {
-                      if (el) itemRefs.current.set(archetype.id, el);
-                      else itemRefs.current.delete(archetype.id);
-                    }}
-                    className={`${archetypeLegendItem} border-0 bg-transparent p-0 text-left`}
-                    onClick={() => setClickedArchetype(clickedArchetype === archetype.id ? null : archetype.id)}
-                  >
-                    <span
-                      className={archetypeLegendColor}
-                      style={{ backgroundColor: archetype.color }}
-                    />
-                    <span className={archetypeLegendName}>{archetype.name}</span>
-                    <span className={archetypeLegendCount}>({count})</span>
-                  </button>
-                  {clickedArchetype === archetype.id ? (
-                    <div className={archetypeLegendInlineDetail}>
-                      <div className={archetypePopupDescription}>{archetype.description}</div>
-                      <div className={archetypePopupThresholds}>
-                        <strong className={archetypePopupThresholdsLabel}>Statistical Thresholds:</strong>
-                        <div className={archetypePopupThresholdsText}>{getArchetypeThresholds(archetype.id)}</div>
+            <div
+              className={
+                legendHidden
+                  ? "hidden upto-md:grid upto-md:grid-cols-2 upto-md:gap-x-1 upto-md:gap-y-1"
+                  : "flex flex-col gap-[0.5rem] upto-md:grid upto-md:grid-cols-2 upto-md:gap-x-1 upto-md:gap-y-1"
+              }
+            >
+              {Array.from({ length: Math.ceil(archetypeCounts.length / 2) }, (_, row) => {
+                const pair = archetypeCounts.slice(row * 2, row * 2 + 2);
+                const selected = pair.find((entry) => entry.archetype.id === clickedArchetype);
+                return (
+                  <React.Fragment key={pair[0]?.archetype.id}>
+                    {pair.map(({ archetype, count }) => (
+                      <button
+                        key={archetype.id}
+                        type="button"
+                        ref={(el) => {
+                          if (el) itemRefs.current.set(archetype.id, el);
+                          else itemRefs.current.delete(archetype.id);
+                        }}
+                        className={`${archetypeLegendItem} min-w-0 border-0 bg-transparent p-0 text-left${clickedArchetype === archetype.id ? " bg-[#2a2a2a]" : ""}`}
+                        onClick={() => setClickedArchetype(clickedArchetype === archetype.id ? null : archetype.id)}
+                      >
+                        <span
+                          className={archetypeLegendColor}
+                          style={{ backgroundColor: archetype.color }}
+                        />
+                        <span className={archetypeLegendName}>{archetype.name}</span>
+                        <span className={archetypeLegendCount}>({count})</span>
+                      </button>
+                    ))}
+                    {selected ? (
+                      <div className={archetypeLegendInlineDetail}>
+                        <div className={archetypePopupDescription}>{selected.archetype.description}</div>
+                        <div className={archetypePopupThresholds}>
+                          <strong className={archetypePopupThresholdsLabel}>Statistical Thresholds:</strong>
+                          <div className={archetypePopupThresholdsText}>
+                            {getArchetypeThresholds(selected.archetype.id)}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ) : null}
-                </div>
-              ))}
+                    ) : null}
+                  </React.Fragment>
+                );
+              })}
             </div>
           </div>
           <button
