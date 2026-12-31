@@ -186,7 +186,7 @@ const playerSets = "text-[0.75rem] opacity-90";
 
 const vectorGraphInfo =
   "absolute top-[1rem] right-[1rem] bg-rvl-ground/95 rounded-[8px] p-[1rem] " +
-  "min-w-[250px] max-w-[300px] min-h-[200px] shadow-[0_4px_6px_rgba(0,0,0,0.2)] z-[10] " +
+  "min-w-[250px] max-w-[300px] h-fit shadow-[0_4px_6px_rgba(0,0,0,0.2)] z-[10] " +
   "max-h-[calc(100%_-_2rem)] overflow-y-auto border border-rvl-line " +
   "upto-md:relative upto-md:top-auto upto-md:right-auto upto-md:order-4 upto-md:max-w-full " +
   "upto-md:mt-[1rem] upto-md:max-h-none";
