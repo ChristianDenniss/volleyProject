@@ -15,7 +15,7 @@ export function TeamProfileEditorGate({
   teamName: string;
   logoUrl: string | null;
   description: string | null;
-  onSaved?: (next: TeamProfileSaved) => void;
+  onSaved?: ((next: TeamProfileSaved) => void) | undefined;
 }) {
   const live = useLiveSession();
   const allowed = trpc.teams.canManageProfile.useQuery(

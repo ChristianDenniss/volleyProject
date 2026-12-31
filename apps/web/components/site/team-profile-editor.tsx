@@ -25,7 +25,7 @@ export function TeamProfileEditor({
   teamName: string;
   logoUrl: string | null;
   description: string | null;
-  onSaved?: (next: TeamProfileSaved) => void;
+  onSaved?: ((next: TeamProfileSaved) => void) | undefined;
 }) {
   const update = trpc.teams.updateProfile.useMutation();
   const [open, setOpen] = useState(false);
