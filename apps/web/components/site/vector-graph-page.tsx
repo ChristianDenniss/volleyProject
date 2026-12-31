@@ -808,44 +808,47 @@ function VectorGraph3D({ vectorRows }: { vectorRows: PlayerSeasonVectorRow[] }) 
                   : "flex flex-col gap-[0.5rem] upto-md:grid upto-md:grid-cols-2 upto-md:gap-x-1 upto-md:gap-y-1"
               }
             >
-              {Array.from({ length: Math.ceil(archetypeCounts.length / 2) }, (_, row) => {
-                const pair = archetypeCounts.slice(row * 2, row * 2 + 2);
-                const selected = pair.find((entry) => entry.archetype.id === clickedArchetype);
-                return (
-                  <React.Fragment key={pair[0]?.archetype.id}>
-                    {pair.map(({ archetype, count }) => (
-                      <button
-                        key={archetype.id}
-                        type="button"
-                        ref={(el) => {
-                          if (el) itemRefs.current.set(archetype.id, el);
-                          else itemRefs.current.delete(archetype.id);
-                        }}
-                        className={`${archetypeLegendItem} min-w-0 border-0 bg-transparent p-0 text-left${clickedArchetype === archetype.id ? " bg-[#2a2a2a]" : ""}`}
-                        onClick={() => setClickedArchetype(clickedArchetype === archetype.id ? null : archetype.id)}
-                      >
-                        <span
-                          className={archetypeLegendColor}
-                          style={{ backgroundColor: archetype.color }}
-                        />
-                        <span className={archetypeLegendName}>{archetype.name}</span>
-                        <span className={archetypeLegendCount}>({count})</span>
-                      </button>
-                    ))}
-                    {selected ? (
-                      <div className={archetypeLegendInlineDetail}>
-                        <div className={archetypePopupDescription}>{selected.archetype.description}</div>
-                        <div className={archetypePopupThresholds}>
-                          <strong className={archetypePopupThresholdsLabel}>Statistical Thresholds:</strong>
-                          <div className={archetypePopupThresholdsText}>
-                            {getArchetypeThresholds(selected.archetype.id)}
-                          </div>
+              {(clickedArchetype
+                ? [
+                    ...archetypeCounts.filter((entry) => entry.archetype.id === clickedArchetype),
+                    ...archetypeCounts.filter((entry) => entry.archetype.id !== clickedArchetype),
+                  ]
+                : archetypeCounts
+              ).map(({ archetype, count }, index) => (
+                <React.Fragment key={archetype.id}>
+                  <button
+                    type="button"
+                    ref={(el) => {
+                      if (el) itemRefs.current.set(archetype.id, el);
+                      else itemRefs.current.delete(archetype.id);
+                    }}
+                    className={`${archetypeLegendItem} min-w-0 border-0 bg-transparent p-0 text-left${clickedArchetype === archetype.id ? " bg-[#2a2a2a] upto-md:col-span-2" : ""}`}
+                    onClick={() => {
+                      const next = clickedArchetype === archetype.id ? null : archetype.id;
+                      setClickedArchetype(next);
+                      if (next) legendRef.current?.scrollTo({ top: 0 });
+                    }}
+                  >
+                    <span
+                      className={archetypeLegendColor}
+                      style={{ backgroundColor: archetype.color }}
+                    />
+                    <span className={archetypeLegendName}>{archetype.name}</span>
+                    <span className={archetypeLegendCount}>({count})</span>
+                  </button>
+                  {index === 0 && clickedArchetype === archetype.id ? (
+                    <div className={archetypeLegendInlineDetail}>
+                      <div className={archetypePopupDescription}>{archetype.description}</div>
+                      <div className={archetypePopupThresholds}>
+                        <strong className={archetypePopupThresholdsLabel}>Statistical Thresholds:</strong>
+                        <div className={archetypePopupThresholdsText}>
+                          {getArchetypeThresholds(archetype.id)}
                         </div>
                       </div>
-                    ) : null}
-                  </React.Fragment>
-                );
-              })}
+                    </div>
+                  ) : null}
+                </React.Fragment>
+              ))}
             </div>
           </div>
           <button
