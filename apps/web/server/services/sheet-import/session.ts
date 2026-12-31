@@ -31,7 +31,7 @@ export async function readSheetImportSession(id: string): Promise<AssembledSourc
 export async function requireSheetImportSession(id: string): Promise<AssembledSources> {
   const sources = await readSheetImportSession(id);
   if (!sources) {
-    throw new BadRequestError("Import session expired — run preview again");
+    throw new BadRequestError("Import session expired - run preview again");
   }
   return sources;
 }

@@ -91,7 +91,7 @@ export function GamesList({
               <span className="text-[1.02rem] font-semibold capitalize">{game.name}</span>
               <span className="font-mono text-[1.15rem] font-bold tabular-nums text-rvl-accent">
                 {game.team1Score}
-                <span className="px-1.5 text-rvl-dim">–</span>
+                <span className="px-1.5 text-rvl-dim">-</span>
                 {game.team2Score}
               </span>
               <span className="font-mono text-[0.64rem] uppercase tracking-[0.14em] text-rvl-dim md:ml-auto">

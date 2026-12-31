@@ -51,7 +51,7 @@ function PodiumPlace({ row, place }: { row: StandingRow; place: 1 | 2 | 3 }) {
       )}
       <span className="mt-3 text-[0.95rem] font-bold leading-tight sm:text-[1.1rem]">{row.name}</span>
       <span className="mt-1 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-dim">
-        {row.wins}–{row.losses}
+        {row.wins}-{row.losses}
       </span>
       <span
         className={cn(
@@ -137,7 +137,7 @@ function StandingTable({ rows }: { rows: StandingRow[] }) {
                 {row.losses}
               </td>
               <td className="border-b border-rvl-line px-4 py-3.5 text-right font-mono text-[0.88rem] tabular-nums text-rvl-ink-2">
-                {row.setsFor}–{row.setsAgainst}
+                {row.setsFor}-{row.setsAgainst}
               </td>
               <td
                 className={cn(
@@ -155,7 +155,7 @@ function StandingTable({ rows }: { rows: StandingRow[] }) {
                 {formatWinPct(row.wins, row.played)}
               </td>
               <td className="border-b border-rvl-line px-4 py-3.5 text-right font-mono text-[0.62rem] uppercase tracking-[0.12em] text-rvl-dim">
-                {row.placement ?? "—"}
+                {row.placement ?? "-"}
               </td>
             </tr>
           ))}
@@ -187,7 +187,7 @@ export function HomeBracket({
           Bracket
         </h2>
         <p className="m-0 mb-4 text-[0.84rem] text-rvl-dim">
-          {phase} standings — who sits where in the table.
+          {phase} standings - who sits where in the table.
         </p>
         <Link
           href="/teams"

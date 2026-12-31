@@ -91,13 +91,13 @@ const COLUMNS: ColumnSpec<Row>[] = [
   {
     key: "game",
     label: "Game",
-    render: (row) => row.gameName ?? (row.gameId ? `#${row.gameId}` : "—"),
+    render: (row) => row.gameName ?? (row.gameId ? `#${row.gameId}` : "-"),
   },
   {
     key: "minAttempts",
     label: "Min att.",
     align: "right",
-    render: (row) => row.minAttempts ?? "—",
+    render: (row) => row.minAttempts ?? "-",
   },
 ];
 

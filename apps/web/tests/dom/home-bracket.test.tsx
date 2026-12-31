@@ -33,7 +33,7 @@ describe("HomeBracket", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Bracket" })).toBeDefined();
-    expect(screen.getByText("Playoffs standings — who sits where in the table.")).toBeDefined();
+    expect(screen.getByText("Playoffs standings - who sits where in the table.")).toBeDefined();
     expect(screen.getByLabelText("Top three teams")).toBeDefined();
     expect(screen.getByRole("link", { name: /Volt Diggers/ }).getAttribute("href")).toBe(
       "/teams/Volt%20Diggers",

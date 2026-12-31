@@ -117,7 +117,7 @@ function MatchCard({ match }: { match: ScheduleMatch }) {
                 team.winning ? "text-rvl-accent" : "text-rvl-dim",
               )}
             >
-              {scheduled ? "–" : (team.score ?? 0)}
+              {scheduled ? "-" : (team.score ?? 0)}
             </span>
           </div>
         ))}

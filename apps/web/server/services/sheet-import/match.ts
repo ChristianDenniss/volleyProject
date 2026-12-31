@@ -229,7 +229,7 @@ export function matchStatsToGames(
     const sample = noOpponent.slice(0, 3).join(", ");
     const extra = noOpponent.length > 3 ? `, +${noOpponent.length - 3} more` : "";
     warnings.push(
-      `${noOpponent.length} score block(s) name no opponent (${sample}${extra}) — win lines like "Score: 2-0 Team" cannot be matched to a scheduled game`,
+      `${noOpponent.length} score block(s) name no opponent (${sample}${extra}) - win lines like "Score: 2-0 Team" cannot be matched to a scheduled game`,
     );
   }
 
@@ -384,7 +384,7 @@ export function rosterSizeWarnings(
     if (count === 0) continue;
     if (count > ROSTER_WARN_MAX) {
       warnings.push(
-        `Team "${team.name}" has ${count} players (expected ≤ ${ROSTER_WARN_MAX}) — roster parse likely pulled in other groups or match appearances`,
+        `Team "${team.name}" has ${count} players (expected ≤ ${ROSTER_WARN_MAX}) - roster parse likely pulled in other groups or match appearances`,
       );
     } else if (count < ROSTER_WARN_MIN) {
       warnings.push(

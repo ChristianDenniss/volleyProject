@@ -57,7 +57,7 @@ function rangeLabel(dates: string[]) {
   const last = new Date(`${dates[dates.length - 1]}T00:00:00.000Z`);
   const opts = { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" } as const;
   if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return null;
-  return `${first.toLocaleDateString("en-GB", opts)} – ${last.toLocaleDateString("en-GB", opts)}`.toUpperCase();
+  return `${first.toLocaleDateString("en-GB", opts)} - ${last.toLocaleDateString("en-GB", opts)}`.toUpperCase();
 }
 
 function utcToday() {
@@ -256,7 +256,7 @@ export function HomeMatches({
                   ) : (
                     <span className="flex shrink-0 items-center gap-2 font-mono text-[1.25rem] font-bold tabular-nums text-rvl-accent">
                       <span>{match.team1Score ?? 0}</span>
-                      <span className="text-rvl-dim">–</span>
+                      <span className="text-rvl-dim">-</span>
                       <span>{match.team2Score ?? 0}</span>
                     </span>
                   )}

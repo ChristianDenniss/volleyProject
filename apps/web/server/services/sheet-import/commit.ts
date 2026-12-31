@@ -324,7 +324,7 @@ async function attachRostersAndLeadership(
         const playerId = playerIdsByName.get(captain.toLowerCase());
         if (!playerId) {
           warnings.push(
-            `Could not assign ${role} on "${team.name}" — player "${captain}" missing from roster`,
+            `Could not assign ${role} on "${team.name}" - player "${captain}" missing from roster`,
           );
           continue;
         }
@@ -336,7 +336,7 @@ async function attachRostersAndLeadership(
       }
     } else if (team.fromMaster && team.playerNames.length > 0) {
       warnings.push(
-        `No captaincy (C/VC/CC) found for "${team.name}" — check the master TEAMS header row`,
+        `No captaincy (C/VC/CC) found for "${team.name}" - check the master TEAMS header row`,
       );
     }
   }

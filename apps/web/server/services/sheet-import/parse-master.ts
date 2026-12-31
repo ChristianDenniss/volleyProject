@@ -324,7 +324,7 @@ export function parseMasterTeamsTab(
 
   if (groupStarts.length > 1 && teams.length <= 4) {
     warnings.push(
-      `${region.toUpperCase()} TEAMS tab only yielded ${teams.length} teams across ${groupStarts.length} groups — later groups often lack exportable headers; regional sheets are the better roster source`,
+      `${region.toUpperCase()} TEAMS tab only yielded ${teams.length} teams across ${groupStarts.length} groups - later groups often lack exportable headers; regional sheets are the better roster source`,
     );
   }
 
