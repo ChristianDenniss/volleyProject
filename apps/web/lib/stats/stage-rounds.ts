@@ -27,12 +27,12 @@ export const STAGE_ROUNDS: Record<StageRound, StageKey[]> = {
 
 export const STAGE_ROUND_OPTIONS: { value: StageRound; label: string }[] = [
   { value: "all", label: "All rounds" },
-  { value: "R1", label: "R1 — Winners Round of 16" },
-  { value: "R2", label: "R2 — Winners QF + Losers R1" },
-  { value: "R3", label: "R3 — Winners SF + Losers R2" },
-  { value: "R4", label: "R4 — Winners Finals + Losers R3/QF" },
-  { value: "R5", label: "R5 — Losers SF + Losers Finals" },
-  { value: "R6", label: "R6 — Grand Finals" },
+  { value: "R1", label: "R1 - Winners Round of 16" },
+  { value: "R2", label: "R2 - Winners QF + Losers R1" },
+  { value: "R3", label: "R3 - Winners SF + Losers R2" },
+  { value: "R4", label: "R4 - Winners Finals + Losers R3/QF" },
+  { value: "R5", label: "R5 - Losers SF + Losers Finals" },
+  { value: "R6", label: "R6 - Grand Finals" },
 ];
 
 export function isStageRound(value: string): value is StageRound {

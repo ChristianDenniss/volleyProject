@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   const isUpcoming = game.status === "scheduled";
 
   const description = isUpcoming
-    ? `${team1?.name ?? "TBD"} vs ${team2?.name ?? "TBD"} — upcoming ${stage} match on ${game.date}.`
+    ? `${team1?.name ?? "TBD"} vs ${team2?.name ?? "TBD"} - upcoming ${stage} match on ${game.date}.`
     : `${title}: ${game.team1Score}-${game.team2Score} on ${game.date}.`;
 
   return { title, description, openGraph: { title, description } };
@@ -111,7 +111,7 @@ function ScoreColumn({
           tone,
         )}
       >
-        {upcoming ? "—" : (score ?? "—")}
+        {upcoming ? "-" : (score ?? "-")}
       </p>
       {team ? (
         <Link

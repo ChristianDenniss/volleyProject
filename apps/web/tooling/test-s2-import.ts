@@ -67,7 +67,7 @@ const anon = client();
 
 function record(name: string, ok: boolean, detail?: string) {
   results.push({ name, ok, ...(detail ? { detail } : {}) });
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` - ${detail}` : ""}`);
 }
 
 function check(name: string, ok: boolean, detail?: string) {

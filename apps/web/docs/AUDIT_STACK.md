@@ -1,4 +1,4 @@
-# Audit fix stack (PRs #215–#229)
+# Audit fix stack (PRs #215-#229)
 
 Linear stack for merging the codebase audit fixes. Each PR targets the **previous branch**, not `main` (except the first).
 
@@ -51,7 +51,7 @@ graph BT
 2. Open [#216](https://github.com/ChristianDenniss/volleyProject/pull/216) → merge (base updates to `main` after #215 lands; rebase if GitHub asks).
 3. Repeat through [#229](https://github.com/ChristianDenniss/volleyProject/pull/229).
 
-Or merge only the tip ([#229](https://github.com/ChristianDenniss/volleyProject/pull/229)) into `main` once the whole stack is approved — that brings in all commits at once.
+Or merge only the tip ([#229](https://github.com/ChristianDenniss/volleyProject/pull/229)) into `main` once the whole stack is approved - that brings in all commits at once.
 
 ## Re-stack after changes
 

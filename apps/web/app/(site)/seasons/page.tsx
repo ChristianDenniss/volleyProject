@@ -59,7 +59,7 @@ export default async function SeasonsPage({
 
               <div className="flex flex-1 flex-col p-6">
                 <span className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-rvl-accent">
-                  {formatDate(season.startDate)} – {formatDate(season.endDate)}
+                  {formatDate(season.startDate)} - {formatDate(season.endDate)}
                 </span>
 
                 <h2 className="mt-3 mb-0 font-display text-[1.8rem] font-black uppercase leading-none tracking-[-0.03em]">

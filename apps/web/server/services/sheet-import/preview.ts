@@ -76,7 +76,7 @@ export async function validateSheetImportMeta(
       });
       if (existing) {
         warnings.push(
-          `Season ${input.seasonNumber} already exists — import will resume into season ${existing.id}.`,
+          `Season ${input.seasonNumber} already exists - import will resume into season ${existing.id}.`,
         );
         seasonId = existing.id;
       }
@@ -145,7 +145,7 @@ export async function assembleSheetImportPreview(
   if (errors.length > 0 && mode === "full" && sources.masterTeams.length === 0) {
     return empty();
   }
-  // Still assemble when only soft errors like duplicate season — show data with errors listed
+  // Still assemble when only soft errors like duplicate season - show data with errors listed
   if (metaErrors.length > 0 && sources.masterTeams.length === 0 && sources.regionalTeams.length === 0) {
     return empty();
   }
@@ -290,7 +290,7 @@ export async function assembleSheetImportPreview(
       const roles = team.leadership ? Object.keys(team.leadership).length : 0;
       if (team.fromMaster && team.playerNames.length > 0 && roles === 0) {
         warnings.push(
-          `No captaincy (C/VC/CC) found for "${team.name}" — master TEAMS header cell should list captains beside the title`,
+          `No captaincy (C/VC/CC) found for "${team.name}" - master TEAMS header cell should list captains beside the title`,
         );
       }
     }

@@ -26,7 +26,7 @@ type ErrorDetail = { title: string; message: string };
 type PortalErrorApi = {
   /** Short toast; click opens the detail modal. */
   showErrorToast: (title: string, error: unknown) => void;
-  /** Open the detail modal only — no toast (use inside dialogs / during import progress). */
+  /** Open the detail modal only - no toast (use inside dialogs / during import progress). */
   showErrorDetail: (title: string, error: unknown) => void;
 };
 

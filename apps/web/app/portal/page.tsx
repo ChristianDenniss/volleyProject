@@ -160,7 +160,7 @@ export default async function PortalDashboard() {
             Every great season starts with the people behind the scenes.
           </blockquote>
           <figcaption className="mt-2.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.22em] text-rvl-accent">
-            — LuvLate
+            - LuvLate
           </figcaption>
         </div>
       </figure>

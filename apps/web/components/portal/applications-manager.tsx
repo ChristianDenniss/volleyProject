@@ -36,7 +36,7 @@ const COLUMNS: ColumnSpec<Row>[] = [
   {
     key: "url",
     label: "Form URL",
-    render: (row) => row.url ?? "—",
+    render: (row) => row.url ?? "-",
   },
 ];
 

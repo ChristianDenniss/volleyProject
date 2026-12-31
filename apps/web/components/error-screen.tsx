@@ -11,7 +11,7 @@ type ErrorScreenProps = {
   detail?: string | null;
   digest?: string | null;
   onRetry?: () => void;
-  /** Full viewport height — use for root-level errors outside site layout. */
+  /** Full viewport height - use for root-level errors outside site layout. */
   fullPage?: boolean;
 };
 

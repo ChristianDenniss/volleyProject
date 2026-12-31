@@ -50,7 +50,7 @@ async function main(): Promise<void> {
 
   for (const entry of routeManifest) {
     if (entry.status === "removed" || entry.auth !== "public") {
-      skipped.push(`${entry.path} — ${entry.status === "removed" ? "removed" : entry.auth}`);
+      skipped.push(`${entry.path} - ${entry.status === "removed" ? "removed" : entry.auth}`);
       continue;
     }
 
@@ -58,7 +58,7 @@ async function main(): Promise<void> {
     if (entry.path.includes(":")) {
       routePath = await discoverConcretePath(browser, entry.path);
       if (routePath === null) {
-        skipped.push(`${entry.path} — no sample link found on ${listingFor(entry.path)}`);
+        skipped.push(`${entry.path} - no sample link found on ${listingFor(entry.path)}`);
         continue;
       }
       resolved[entry.path] = routePath;
@@ -81,7 +81,7 @@ async function main(): Promise<void> {
         await page.screenshot({ path: file, fullPage: true, type: "jpeg", quality: 55 });
         captured.push(path.basename(file));
       } catch (error) {
-        skipped.push(`${entry.path} ${viewport.name} — ${(error as Error).message.split("\n")[0]}`);
+        skipped.push(`${entry.path} ${viewport.name} - ${(error as Error).message.split("\n")[0]}`);
       } finally {
         await context.close();
       }

@@ -144,7 +144,7 @@ const previewStat = z.object({
   counts: sheetStatCounts,
 });
 
-/** Staged preview from assemblePreview — commit uses this instead of re-parsing sources. */
+/** Staged preview from assemblePreview - commit uses this instead of re-parsing sources. */
 export const sheetImportPreviewSnapshot = z.object({
   mode: z.enum(["full", "teams", "teams_and_players", "players"]),
   seasonNumber: z.number().nullable(),
@@ -247,7 +247,7 @@ function requireSessionOrSources(
   }
 }
 
-/** Staged preview assembly — omit URL/preview fields (Zod forbids .omit on refined schemas). */
+/** Staged preview assembly - omit URL/preview fields (Zod forbids .omit on refined schemas). */
 export const sheetImportAssembleFull = z
   .object({
     mode: z.literal("full"),

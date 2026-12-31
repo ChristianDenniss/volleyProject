@@ -65,7 +65,7 @@ jobs:
               marker,
               `**Preview:** \`${alias}-volley-project.<account>.workers.dev\``,
               '',
-              'This version is uploaded, not deployed — production traffic is untouched.',
+              'This version is uploaded, not deployed - production traffic is untouched.',
               '',
               '> [!WARNING]',
               '> The preview runs with the **production bindings**, including the live D1 database.',

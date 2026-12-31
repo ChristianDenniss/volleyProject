@@ -29,7 +29,7 @@ function shortDate(value: string) {
 
 const LEAD_LABELS: Record<string, string> = {
   likes: "Most liked",
-  title: "First A–Z",
+  title: "First A-Z",
   oldest: "Oldest",
 };
 
@@ -57,7 +57,7 @@ export function ArticlesList({
             { value: "newest", label: "Newest" },
             { value: "oldest", label: "Oldest" },
             { value: "likes", label: "Most liked" },
-            { value: "title", label: "Title A–Z" },
+            { value: "title", label: "Title A-Z" },
           ]}
         />
 

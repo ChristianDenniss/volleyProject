@@ -64,7 +64,7 @@ const COLUMNS: ColumnSpec<Row>[] = [
     label: "Match",
     render: (row) => row.matchNumber ?? row.name ?? `#${row.id}`,
   },
-  { key: "round", label: "Round", render: (row) => row.round ?? row.stage ?? "—" },
+  { key: "round", label: "Round", render: (row) => row.round ?? row.stage ?? "-" },
   {
     key: "teams",
     label: "Teams",
@@ -91,7 +91,7 @@ const COLUMNS: ColumnSpec<Row>[] = [
     key: "score",
     label: "Score",
     align: "right",
-    render: (row) => `${row.team1Score ?? "–"} – ${row.team2Score ?? "–"}`,
+    render: (row) => `${row.team1Score ?? "-"} - ${row.team2Score ?? "-"}`,
   },
 ];
 

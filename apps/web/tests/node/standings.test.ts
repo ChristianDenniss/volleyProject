@@ -65,7 +65,7 @@ describe("rankStandings", () => {
 
 describe("standings helpers", () => {
   it("formats empty and winning records", () => {
-    expect(formatWinPct(0, 0)).toBe("—");
+    expect(formatWinPct(0, 0)).toBe("-");
     expect(formatWinPct(3, 4)).toBe("75%");
     expect(formatSetDiff(4)).toBe("+4");
     expect(formatSetDiff(-2)).toBe("-2");

@@ -140,7 +140,7 @@ export default async function TeamPage({ params, searchParams }: Params) {
                 </span>
                 <span className="font-mono text-[1.05rem] font-bold tabular-nums text-rvl-accent">
                   {game.team1Score}
-                  <span className="px-1.5 text-rvl-dim">–</span>
+                  <span className="px-1.5 text-rvl-dim">-</span>
                   {game.team2Score}
                 </span>
                 <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-rvl-dim md:ml-auto">

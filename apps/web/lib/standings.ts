@@ -35,7 +35,7 @@ export function placementRank(placement: string | null): number {
 }
 
 export function formatWinPct(wins: number, played: number) {
-  if (played === 0) return "—";
+  if (played === 0) return "-";
   return `${Math.round((wins / played) * 100)}%`;
 }
 

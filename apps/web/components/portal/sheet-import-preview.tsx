@@ -488,7 +488,7 @@ export function SheetImportPreviewTables({
                       </div>
                     </td>
                     <td className="p-2">
-                      {game.team1Score ?? "—"}-{game.team2Score ?? "—"}
+                      {game.team1Score ?? "-"}-{game.team2Score ?? "-"}
                     </td>
                     <td className="p-2">{game.matchedStatCount}</td>
                   </tr>

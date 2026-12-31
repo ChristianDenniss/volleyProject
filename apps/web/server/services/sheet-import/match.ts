@@ -189,7 +189,7 @@ export function matchStatsToGames(
     attachBlock(block, candidates[0]!.key, stats, matchedCountByGameKey);
   }
 
-  // Bracket sheets often omit or garble playoff rows — synthesize a game from the stats tab.
+  // Bracket sheets often omit or garble playoff rows - synthesize a game from the stats tab.
   for (let index = 0; index < blocks.length; index += 1) {
     if (usedBlocks.has(index)) continue;
     const block = blocks[index];
@@ -229,7 +229,7 @@ export function matchStatsToGames(
     const sample = noOpponent.slice(0, 3).join(", ");
     const extra = noOpponent.length > 3 ? `, +${noOpponent.length - 3} more` : "";
     warnings.push(
-      `${noOpponent.length} score block(s) name no opponent (${sample}${extra}) — win lines like "Score: 2-0 Team" cannot be matched to a scheduled game`,
+      `${noOpponent.length} score block(s) name no opponent (${sample}${extra}) - win lines like "Score: 2-0 Team" cannot be matched to a scheduled game`,
     );
   }
 
@@ -241,7 +241,7 @@ type RosterTeam = {
   region: string | null;
   playerNames: string[];
   leadership?: Partial<Record<"C" | "VC" | "CC", string>> | undefined;
-  /** True when a master TEAMS header existed — used to decide captaincy warnings. */
+  /** True when a master TEAMS header existed - used to decide captaincy warnings. */
   fromMaster?: boolean;
 };
 
@@ -268,7 +268,7 @@ export function ensureLeadershipOnRoster(team: RosterTeam): RosterTeam {
 
 /**
  * Merge master + regional teams. Regional stats tabs are the roster source of truth when
- * present — unioning master Group A columns with later-group leakage inflated rosters badly.
+ * present - unioning master Group A columns with later-group leakage inflated rosters badly.
  * Master TEAMS headers still own captaincy (C / VC / CC); those roles are always kept and
  * the named captains are forced onto the merged roster when missing from regional tabs.
  */
@@ -334,11 +334,11 @@ export function mergeTeamRosters(
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-/** Soft limits for volleyball-style rosters — warn only, never block import. */
+/** Soft limits for volleyball-style rosters - warn only, never block import. */
 export const ROSTER_WARN_MIN = 3;
 export const ROSTER_WARN_MAX = 14;
 
-/** Same-region dual rosters only — a handle on NA CCG and EU wolhaiksong is expected. */
+/** Same-region dual rosters only - a handle on NA CCG and EU wolhaiksong is expected. */
 export function multiTeamPlayerWarnings(
   teams: { name: string; region: string | null; playerNames: string[]; included?: boolean }[],
 ): string[] {
@@ -384,7 +384,7 @@ export function rosterSizeWarnings(
     if (count === 0) continue;
     if (count > ROSTER_WARN_MAX) {
       warnings.push(
-        `Team "${team.name}" has ${count} players (expected ≤ ${ROSTER_WARN_MAX}) — roster parse likely pulled in other groups or match appearances`,
+        `Team "${team.name}" has ${count} players (expected ≤ ${ROSTER_WARN_MAX}) - roster parse likely pulled in other groups or match appearances`,
       );
     } else if (count < ROSTER_WARN_MIN) {
       warnings.push(

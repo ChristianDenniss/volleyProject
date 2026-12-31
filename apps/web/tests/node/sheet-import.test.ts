@@ -163,7 +163,7 @@ describe("parseMasterTeamsTab", () => {
     expect(warnings.some((warning) => /later groups/i.test(warning))).toBe(true);
   });
 
-  it("stops a column when the 3–12 roster numbering restarts without a Group label", () => {
+  it("stops a column when the 3-12 roster numbering restarts without a Group label", () => {
     const csv = [
       `"","CHAPTER 2 SEASON 2 | NA TEAMS SSS | 220 C VC","cap_one cap_two","","","Teiko | 143 C VC","ace_one ace_two"`,
       `"","3","sss_a","","","3","teiko_a"`,

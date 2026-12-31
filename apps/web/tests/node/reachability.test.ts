@@ -61,7 +61,7 @@ beforeAll(async () => {
   }
 });
 
-describe("T3 reachability — public routes", () => {
+describe("T3 reachability - public routes", () => {
   it.each(publicRoutes.map((entry) => [entry.path, entry] as [string, RouteManifestEntry]))(
     "%s answers 200 with content and metadata",
     async (_path, entry) => {
@@ -75,7 +75,7 @@ describe("T3 reachability — public routes", () => {
   );
 });
 
-describe("T3 reachability — a missing row is a 404, not a page shaped around undefined", () => {
+describe("T3 reachability - a missing row is a 404, not a page shaped around undefined", () => {
   it.each(dynamicRoutes.map((entry) => [entry.path, entry] as [string, RouteManifestEntry]))(
     "%s answers 404 for an id that is not there",
     async (_path, entry) => {
@@ -90,7 +90,7 @@ describe("T3 reachability — a missing row is a 404, not a page shaped around u
   });
 });
 
-describe("T3 reachability — guarded routes", () => {
+describe("T3 reachability - guarded routes", () => {
   it.each(sessionRoutes.map((entry) => [entry.path, entry] as [string, RouteManifestEntry]))(
     "%s redirects an anonymous visitor to sign in",
     async (_path, entry) => {
