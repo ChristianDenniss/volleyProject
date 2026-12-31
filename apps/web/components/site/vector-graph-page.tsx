@@ -114,9 +114,8 @@ const zoomControls =
 
 const zoomButton =
   "pointer-events-auto flex size-10 items-center justify-center rounded-[8px] border " +
-  "border-rvl-line bg-rvl-ground/95 text-[1.35rem] leading-none text-rvl-ink-2 " +
-  "shadow-[0_4px_6px_rgba(0,0,0,0.2)] transition-colors duration-200 ease-[ease] " +
-  "hover:bg-rvl-ground hover:text-text";
+  "border-rvl-line bg-transparent text-[1.35rem] leading-none text-rvl-ink-2 " +
+  "transition-colors duration-200 ease-[ease] hover:bg-transparent hover:text-text";
 
 const playerSearchContainer =
   "absolute top-[1rem] left-[1rem] z-[25] w-[224px] " +
