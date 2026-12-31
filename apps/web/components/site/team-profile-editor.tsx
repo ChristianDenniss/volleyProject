@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -9,18 +9,24 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 
+export type TeamProfileSaved = {
+  logoUrl: string | null;
+  description: string | null;
+};
+
 export function TeamProfileEditor({
   teamId,
   teamName,
   logoUrl,
   description,
+  onSaved,
 }: {
   teamId: number;
   teamName: string;
   logoUrl: string | null;
   description: string | null;
+  onSaved?: (next: TeamProfileSaved) => void;
 }) {
-  const router = useRouter();
   const update = trpc.teams.updateProfile.useMutation();
   const [open, setOpen] = useState(false);
   const [nextLogo, setNextLogo] = useState(logoUrl ?? "");
@@ -29,16 +35,18 @@ export function TeamProfileEditor({
   async function save() {
     try {
       const logo = nextLogo.trim();
+      const blurb = nextDescription.trim();
+      const next: TeamProfileSaved = {
+        logoUrl: logo.length > 0 ? logo : null,
+        description: blurb.length > 0 ? blurb : null,
+      };
       await update.mutateAsync({
         id: teamId,
-        patch: {
-          logoUrl: logo.length > 0 ? logo : null,
-          description: nextDescription.trim().length > 0 ? nextDescription.trim() : null,
-        },
+        patch: next,
       });
       toast.success(`${teamName} updated.`);
+      onSaved?.(next);
       setOpen(false);
-      router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update the team.");
     }
@@ -46,18 +54,24 @@ export function TeamProfileEditor({
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="cursor-pointer border border-rvl-line bg-transparent px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-rvl-dim transition-colors hover:border-rvl-accent-soft hover:text-rvl-accent"
-      >
-        Edit logo & description
-      </button>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 self-start">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Edit logo and description"
+          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center border border-rvl-line text-rvl-dim transition-colors hover:border-rvl-accent-soft hover:text-rvl-accent"
+        >
+          <Pencil className="size-3.5" aria-hidden />
+        </button>
+        <span className="text-[0.75rem] italic text-rvl-dim">
+          (Only captains/admins can see this)
+        </span>
+      </div>
     );
   }
 
   return (
-    <div className="w-full max-w-xl border border-rvl-line bg-rvl-panel p-5">
+    <div className="w-full max-w-xl self-start border border-rvl-line bg-rvl-panel p-5">
       <h2 className="m-0 mb-4 font-mono text-[0.72rem] font-bold uppercase tracking-[0.24em] text-rvl-accent">
         Team profile
       </h2>

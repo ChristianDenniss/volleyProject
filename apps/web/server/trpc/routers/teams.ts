@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { TRPCError } from "@trpc/server";
 import { teams, sheetImport, type AssembledSources, type SheetImportPreview } from "@server/services";
+import { invalidateSiteReads } from "@server/services/site-read-cache";
 import { adminProcedure, protectedProcedure, publicProcedure, router, scopedRegion } from "../init";
 import { cachedQuery } from "../cached";
 import { revalidate } from "../revalidate";
@@ -79,7 +80,8 @@ export const teamsRouter = router({
     const allowed = await teams.canManageProfile(ctx.db, input.id, ctx.user);
     if (!allowed) throw new TRPCError({ code: "FORBIDDEN" });
     const row = await teams.updateProfile(ctx.db, input.id, input.patch);
-    revalidate("/", "/teams", `/teams/${row.name}`, "/portal/teams");
+    await invalidateSiteReads();
+    revalidate(`/teams/${row.name}`, "/teams", "/portal/teams");
     return row;
   }),
 

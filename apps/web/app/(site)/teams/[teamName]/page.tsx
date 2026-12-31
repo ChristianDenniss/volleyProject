@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { publicSite, siteApi } from "@server/trpc/server";
 import { PageMetric } from "@components/site/page-header";
 import { TeamLeadershipBadge } from "@components/site/team-leadership-badge";
-import { TeamProfileEditorGate } from "@components/site/team-profile-editor-gate";
+import { TeamProfileIntro } from "@components/site/team-profile-intro";
 import type { SearchParams } from "@/lib/search-params";
 import type { MatchRegion } from "@/lib/region";
 
@@ -81,45 +81,12 @@ export default async function TeamPage({ params, searchParams }: Params) {
   return (
     <div>
       <header className="flex flex-col gap-6 border-b border-rvl-line px-5 py-12 sm:px-8 sm:py-14 lg:flex-row lg:items-end xl:px-14">
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <div className="flex items-center gap-5">
-            {team.logoUrl ? (
-              <img
-                src={team.logoUrl}
-                alt=""
-                className="size-16 shrink-0 border border-rvl-line object-cover sm:size-20"
-              />
-            ) : (
-              <div
-                aria-hidden
-                className="flex size-16 shrink-0 items-center justify-center border border-rvl-line font-mono text-[0.62rem] uppercase tracking-[0.16em] text-rvl-dim sm:size-20"
-              >
-                Logo
-              </div>
-            )}
-            <div className="min-w-0">
-              <span className="font-mono text-[0.72rem] font-bold uppercase tracking-[0.24em] text-rvl-accent">
-                Team
-              </span>
-              <h1 className="mt-3 mb-0 font-display text-[2.2rem] font-black uppercase leading-[0.95] tracking-[-0.035em] sm:text-[2.7rem]">
-                {team.name}
-              </h1>
-            </div>
-          </div>
-
-          {team.description ? (
-            <p className="m-0 max-w-2xl text-[0.98rem] leading-[1.55] text-rvl-ink-2">
-              {team.description}
-            </p>
-          ) : null}
-
-          <TeamProfileEditorGate
-            teamId={team.id}
-            teamName={team.name}
-            logoUrl={team.logoUrl}
-            description={team.description}
-          />
-        </div>
+        <TeamProfileIntro
+          teamId={team.id}
+          teamName={team.name}
+          logoUrl={team.logoUrl}
+          description={team.description}
+        />
 
         <div className="flex flex-wrap gap-8 font-mono lg:ml-auto">
           <PageMetric label="Season" value={team.season ? team.season.seasonNumber : "-"} />
