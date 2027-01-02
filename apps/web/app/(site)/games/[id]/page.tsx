@@ -158,12 +158,13 @@ export default async function GamePage({ params, searchParams }: Params) {
   const hasStats = allStats.length > 0;
 
   type StaffPerson = NonNullable<GameDetail["staff"]["streamed"]>;
-  const staffEntries: { label: string; person: StaffPerson }[] = [];
-  if (game.staff.streamed) staffEntries.push({ label: "Streamed", person: game.staff.streamed });
-  if (game.staff.reffed) staffEntries.push({ label: "Reffed", person: game.staff.reffed });
+  const staffEntries: { label: string; person: StaffPerson | null }[] = [];
+  if (game.staff.streamed) staffEntries.push({ label: "Streamer", person: game.staff.streamed });
+  staffEntries.push({ label: "Referee(s)", person: game.staff.reffed });
   if (game.staff.commentated) {
-    staffEntries.push({ label: "Commentated", person: game.staff.commentated });
+    staffEntries.push({ label: "Commentator", person: game.staff.commentated });
   }
+  const unassignedStaff = isUpcoming ? "Unassigned" : "Accredited";
 
   const setScores = [
     game.set1Score,
@@ -222,16 +223,16 @@ export default async function GamePage({ params, searchParams }: Params) {
         </span>
       </div>
 
-      {staffEntries.length > 0 ? (
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[0.78rem] uppercase tracking-[0.14em] text-rvl-dim">
-          {staffEntries.map(({ label, person }) => (
-            <p key={label} className="m-0">
-              <span className="text-rvl-accent">{label}:</span>{" "}
-              <span className="normal-case tracking-normal text-rvl-ink-2">{person.name}</span>
-            </p>
-          ))}
-        </div>
-      ) : null}
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[0.78rem] uppercase tracking-[0.14em] text-rvl-dim">
+        {staffEntries.map(({ label, person }) => (
+          <p key={label} className="m-0">
+            <span className="text-rvl-accent">{label}:</span>{" "}
+            <span className="normal-case tracking-normal text-rvl-ink-2">
+              {person?.name ?? unassignedStaff}
+            </span>
+          </p>
+        ))}
+      </div>
 
       <hr className="mx-auto mb-12 h-px w-full max-w-[400px] border-none bg-rvl-accent-soft" />
 
@@ -260,7 +261,7 @@ export default async function GamePage({ params, searchParams }: Params) {
       ) : null}
 
       {isUpcoming ? (
-        <section className="mx-auto max-w-[640px] border border-rvl-accent-soft bg-linear-to-b from-rvl-accent-soft/40 to-rvl-panel px-6 py-10 text-center">
+        <section className="mx-auto max-w-[640px] border border-rvl-line bg-rvl-panel px-6 py-10 text-center">
           <p className="m-0 mb-2 font-mono text-[0.72rem] font-bold uppercase tracking-[0.24em] text-rvl-accent">
             Upcoming
           </p>
