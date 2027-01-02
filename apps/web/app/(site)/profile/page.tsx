@@ -10,9 +10,9 @@ import { SiteAvatar } from "@components/site/site-avatar";
 import { robloxLookupName } from "@/lib/roblox-avatar";
 
 const ROLE_LABELS = {
-  streamed: "Streamed",
-  reffed: "Reffed",
-  commentated: "Commentated",
+  streamed: "Streamer",
+  reffed: "Referee(s)",
+  commentated: "Commentator",
 } as const;
 
 export const dynamic = "force-dynamic";
@@ -151,9 +151,9 @@ export default async function ProfilePage() {
 
         <div className="flex flex-col gap-10">
           <div className="flex flex-wrap gap-8 font-mono">
-            <PageMetric label="Games streamed" value={profile.contributions.streamed} />
-            <PageMetric label="Games reffed" value={profile.contributions.reffed} />
-            <PageMetric label="Games commentated" value={profile.contributions.commentated} />
+            <PageMetric label="Games as streamer" value={profile.contributions.streamed} />
+            <PageMetric label="Games as referee(s)" value={profile.contributions.reffed} />
+            <PageMetric label="Games as commentator" value={profile.contributions.commentated} />
             <PageMetric label="Approved articles" value={profile.contributions.articlesApproved} />
             <PageMetric label="Total articles" value={profile.contributions.articlesTotal} />
           </div>
