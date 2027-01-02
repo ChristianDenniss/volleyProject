@@ -4,6 +4,8 @@ import { SiteLink as Link } from "@components/site/site-link";
 import { notFound } from "next/navigation";
 import { Calendar, Layers, Video, Volleyball } from "lucide-react";
 import { publicSite, siteApi } from "@server/trpc/server";
+import { GameVod } from "@components/site/game-vod";
+import { parseVideoUrl } from "@/lib/video-url";
 import { cn } from "@/lib/utils";
 import type { SearchParams } from "@/lib/search-params";
 import type { MatchRegion } from "@/lib/region";
@@ -142,6 +144,7 @@ export default async function GamePage({ params, searchParams }: Params) {
   const totalSets = (game.team1Score ?? 0) + (game.team2Score ?? 0);
   const formattedDate = formatGameDate(game.date);
   const formattedTime = formatGameTime(game.date);
+  const vod = parseVideoUrl(game.videoUrl);
 
   const team1Stats = team1
     ? game.stats.filter((line) => team1.playerIds.includes(line.playerId))
@@ -258,6 +261,8 @@ export default async function GamePage({ params, searchParams }: Params) {
           {setScores.join(" · ")}
         </p>
       ) : null}
+
+      {vod ? <GameVod video={vod} /> : null}
 
       {isUpcoming ? (
         <section className="mx-auto max-w-[640px] border border-rvl-accent-soft bg-linear-to-b from-rvl-accent-soft/40 to-rvl-panel px-6 py-10 text-center">
